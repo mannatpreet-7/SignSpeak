@@ -1,0 +1,201 @@
+/**
+ * Illustrative hand-pose drawings and phrase suggestions used by UI components.
+ * Only the five labels explicitly listed by the live classifier are active; these
+ * other entries are not predictions, verified ISL signs, or model training data.
+ *
+ * `curls` values are 0 (fully extended) → 1 (fully closed).
+ * `splay` values nudge a finger sideways to create a drawn silhouette.
+ * `phrases` are display suggestions, not the classifier's accepted outputs.
+ */
+export const GESTURES = [
+  {
+    id: 'hello',
+    name: 'Open Palm',
+    aka: 'Hello / Stop',
+    emoji: '🖐️',
+    accent: 'blue',
+    description: 'An open, relaxed palm held toward the camera.',
+    curls: { thumb: 0.12, index: 0.02, middle: 0.02, ring: 0.04, pinky: 0.06 },
+    phrases: ['Hello', 'Good morning', 'Yes, I can hear you', 'Stop'],
+  },
+  {
+    id: 'thanks',
+    name: 'Thank You',
+    aka: 'Fingertip to chin',
+    emoji: '🙏',
+    accent: 'cyan',
+    description: 'Fingertips touching the chin and moving outward.',
+    curls: { thumb: 0.2, index: 0.55, middle: 0.55, ring: 0.55, pinky: 0.55 },
+    phrases: ['Thank you very much', 'Thank you for your help', 'I appreciate that'],
+  },
+  {
+    id: 'yes',
+    name: 'Thumbs Up',
+    aka: 'Yes / Approve',
+    emoji: '👍',
+    accent: 'mint',
+    description: 'Closed fist with the thumb raised vertically.',
+    curls: { thumb: 0.0, index: 0.94, middle: 0.96, ring: 0.96, pinky: 0.94 },
+    splay: { thumb: 28 },
+    phrases: ['Yes', 'I agree', 'That is correct', 'Thank you'],
+  },
+  {
+    id: 'no',
+    name: 'Shake Head',
+    aka: 'No / Disagree',
+    emoji: '🙅',
+    accent: 'rose',
+    description: 'A closed fist tilting side to side.',
+    curls: { thumb: 0.85, index: 0.95, middle: 0.97, ring: 0.97, pinky: 0.95 },
+    phrases: ['No', 'I disagree', 'Not right now', 'Please stop'],
+  },
+  {
+    id: 'point',
+    name: 'Point',
+    aka: 'One / Select',
+    emoji: '☝️',
+    accent: 'violet',
+    description: 'Index finger extended, all other fingers folded.',
+    curls: { thumb: 0.42, index: 0.0, middle: 0.95, ring: 0.96, pinky: 0.92 },
+    phrases: ['One', 'I need this', 'Look over here', 'Pointing at you'],
+  },
+  {
+    id: 'peace',
+    name: 'Peace',
+    aka: 'Two / Victory',
+    emoji: '✌️',
+    accent: 'blue',
+    description: 'Index and middle finger extended in a V shape.',
+    curls: { thumb: 0.38, index: 0.0, middle: 0.0, ring: 0.95, pinky: 0.92 },
+    splay: { index: -9, middle: 9 },
+    phrases: ['Two', 'Peace', 'I have a question', 'Victory'],
+  },
+  {
+    id: 'ok',
+    name: 'OK Sign',
+    aka: 'All good',
+    emoji: '👌',
+    accent: 'cyan',
+    description: 'Thumb tip touching the index tip to form a ring.',
+    curls: { thumb: 0.62, index: 0.55, middle: 0.42, ring: 0.4, pinky: 0.34 },
+    phrases: ['Okay', 'Everything is fine', 'I understand', 'That works'],
+  },
+  {
+    id: 'call',
+    name: 'Call Me',
+    aka: 'Shaka / Telephone',
+    emoji: '🤙',
+    accent: 'amber',
+    description: 'Thumb and pinky extended, middle fingers folded.',
+    curls: { thumb: 0.0, index: 0.92, middle: 0.95, ring: 0.95, pinky: 0.0 },
+    splay: { pinky: 14 },
+    phrases: ['Call me', 'Phone me now', 'I want to make a call'],
+  },
+  {
+    id: 'love',
+    name: 'I Love You',
+    aka: 'ILY sign',
+    emoji: '🤟',
+    accent: 'rose',
+    description: 'Thumb, index and pinky extended together.',
+    curls: { thumb: 0.02, index: 0.02, middle: 0.95, ring: 0.96, pinky: 0.02 },
+    phrases: ['I love you', 'Thank you, I love you', 'You are wonderful'],
+  },
+  {
+    id: 'fist',
+    name: 'Closed Fist',
+    aka: 'Power / Strong',
+    emoji: '✊',
+    accent: 'violet',
+    description: 'All fingers folded into a tight fist.',
+    curls: { thumb: 0.9, index: 0.95, middle: 0.97, ring: 0.97, pinky: 0.95 },
+    phrases: ['Strong', 'I can do it', 'Power', 'Help'],
+  },
+  {
+    id: 'water',
+    name: 'Water',
+    aka: 'Three fingers',
+    emoji: '💧',
+    accent: 'blue',
+    description: 'Thumb, index and middle extended to request a drink.',
+    curls: { thumb: 0.05, index: 0.0, middle: 0.0, ring: 0.94, pinky: 0.92 },
+    phrases: ['Water please', 'I am thirsty', 'I need water'],
+  },
+  {
+    id: 'help',
+    name: 'Need Help',
+    aka: 'Fist on palm',
+    emoji: '🆘',
+    accent: 'rose',
+    description: 'A fist resting on an open palm — the universal help sign.',
+    curls: { thumb: 0.95, index: 0.95, middle: 0.97, ring: 0.97, pinky: 0.95 },
+    phrases: ['I need help', 'Please help me', 'Emergency', 'Somebody come quickly'],
+  },
+]
+
+export const GESTURE_BY_ID = Object.fromEntries(GESTURES.map((g) => [g.id, g]))
+
+/** Curated quick-phrase sets used across the app. */
+export const PHRASE_CATEGORIES = [
+  {
+    id: 'essential',
+    title: 'Everyday',
+    icon: '☕',
+    accent: 'blue',
+    phrases: [
+      'Hello',
+      'Good morning',
+      'How are you?',
+      'Thank you',
+      'Please',
+      'Sorry',
+      'Goodbye',
+      'See you later',
+    ],
+  },
+  {
+    id: 'medical',
+    title: 'Medical',
+    icon: '🩺',
+    accent: 'rose',
+    phrases: [
+      'I need a doctor',
+      'I am in pain',
+      'Where is the hospital?',
+      'I need my medication',
+      'I have a fever',
+      'Please call an ambulance',
+    ],
+  },
+  {
+    id: 'urgent',
+    title: 'Urgent',
+    icon: '🚨',
+    accent: 'amber',
+    phrases: [
+      'Emergency!',
+      'Help me please',
+      'I cannot breathe',
+      'Call 108 right now',
+      'I am lost',
+      'Fire — evacuate',
+    ],
+  },
+  {
+    id: 'social',
+    title: 'Social',
+    icon: '💬',
+    accent: 'cyan',
+    phrases: [
+      'Yes',
+      'No',
+      'Maybe',
+      'I understand',
+      'Could you repeat that?',
+      'I love you',
+      'Nice to meet you',
+    ],
+  },
+]
+
+export const ALL_PHRASES = PHRASE_CATEGORIES.flatMap((c) => c.phrases)

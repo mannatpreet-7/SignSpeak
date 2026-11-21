@@ -1,0 +1,25 @@
+.dgs-saved-card { min-width:0;padding:clamp(16px,2vw,22px);border:1px solid var(--line);background:linear-gradient(150deg,rgba(20,29,58,.8),rgba(9,14,30,.75)); }
+.dgs-saved-card__head { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px; }
+.dgs-saved-card__heading { min-width:0; }
+.dgs-verified-label { display:inline-flex;align-items:center;gap:7px;color:#edc981;font-size:.67rem;font-weight:650; }
+.dgs-verified-label span { width:7px;height:7px;border-radius:50%;background:#e8ba66; }
+.dgs-saved-card__heading h3 { margin:6px 0 4px;color:var(--text-hi);font-family:var(--font-display);font-size:1.22rem;overflow-wrap:anywhere; }
+.dgs-saved-card__heading p { margin:0;color:var(--text-dim);font-size:.81rem;line-height:1.5; }
+.dgs-saved-card__category { flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:999px;color:var(--text-dim);font-size:.69rem; }
+.dgs-saved-card__stats { display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0;color:var(--text-dim);font-size:.68rem; }
+.dgs-saved-card__stats span { display:inline-flex;align-items:center;gap:5px; }
+.dgs-saved-card__stats svg { color:var(--cyan); }
+.dgs-saved-card__notes { margin:10px 0 12px;padding:10px 12px;border-left:2px solid rgba(116,145,235,.35);color:var(--text-dim);background:rgba(109,124,210,.045);font-size:.75rem;line-height:1.5; }
+.dgs-saved-card__actions { display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px; }
+.dgs-saved-card__actions .btn { font-size:.72rem; }
+.dgs-delete:hover { color:#f4a8b0;border-color:rgba(235,100,120,.36); }
+.dgs-saved-card__edit { margin-top:16px;padding-top:15px;border-top:1px solid var(--line); }
+.dgs-edit-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.dgs-field { display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--text-dim);font-size:.72rem;font-weight:600; }
+.dgs-field input,.dgs-field select,.dgs-field textarea { width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:11px;outline:0;color:var(--text-hi);background:rgba(5,9,20,.6);font:inherit;font-size:.79rem;font-weight:400; }
+.dgs-field textarea { resize:vertical;line-height:1.5; }
+.dgs-field input:focus,.dgs-field select:focus,.dgs-field textarea:focus { border-color:rgba(85,200,233,.5);box-shadow:0 0 0 3px rgba(70,181,222,.08); }
+.dgs-field select option { color:var(--text-hi);background:#10162b; }
+.dgs-field--wide { grid-column:1/-1; }
+.dgs-form-error { color:#ffb3b7;font-size:.75rem; }
+@media(max-width:600px) { .dgs-saved-card__head { flex-direction:column; }.dgs-edit-fields { grid-template-columns:minmax(0,1fr); }.dgs-field--wide { grid-column:auto; }.dgs-saved-card__actions { justify-content:stretch; }.dgs-saved-card__actions .btn { flex:1; } }

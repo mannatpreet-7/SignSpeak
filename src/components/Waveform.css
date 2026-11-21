@@ -1,0 +1,37 @@
+.wave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 92px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(45, 107, 255, 0.2), transparent 70%),
+    rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.wave__bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--cyan), var(--blue));
+  transform-origin: center;
+  transition: transform 0.09s linear, opacity 0.2s linear;
+}
+
+.wave.is-active .wave__bar {
+  box-shadow: 0 0 10px rgba(34, 224, 255, 0.35);
+}
+
+.wave__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--grad-main);
+  transition: width 0.3s linear;
+}

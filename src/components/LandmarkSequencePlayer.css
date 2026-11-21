@@ -1,0 +1,7 @@
+.sequence-player { min-width:0; }
+.sequence-player__stage { position:relative;display:grid;place-items:center;min-height:180px;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 42%,rgba(83,113,229,.18),transparent 65%),linear-gradient(160deg,#080d1c,#050813); }
+.sequence-player__canvas { position:absolute;inset:0;width:100%;height:100%; }
+.sequence-player__empty { color:var(--text-dim);font-size:.78rem; }
+.sequence-player__controls { display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;color:var(--text-dim);font-size:.7rem; }
+.sequence-player__controls .btn { padding:.44rem .7rem;font-size:.72rem; }
+@media(prefers-reduced-motion:reduce) { .sequence-player * { scroll-behavior:auto; } }

@@ -1,0 +1,34 @@
+.voice-agent { overflow:visible;transition:border-color .25s,box-shadow .25s; }
+.voice-agent.is-speaking { border-color:rgba(121,126,255,.38);box-shadow:0 14px 36px -24px rgba(83,91,199,.5); }
+.voice-agent__head { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.voice-agent__titlewrap { display:flex;align-items:center;gap:12px;min-width:0; }
+.voice-agent__mark { display:grid;place-items:center;flex:0 0 auto;width:42px;height:42px;border-radius:14px;color:#b9c2ff;background:linear-gradient(145deg,rgba(83,102,225,.25),rgba(130,98,221,.16));border:1px solid rgba(136,150,255,.24); }
+.voice-agent__mark.is-speaking { animation:voicePulse 1.25s ease-in-out infinite; }
+.voice-agent__titlewrap .label { margin-bottom:3px; }
+.voice-agent__titlewrap h3 { margin:0;font-size:1.08rem; }
+.voice-agent__status { display:inline-flex;align-items:center;gap:7px;max-width:56%;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:#bdc7dd;background:rgba(255,255,255,.045);font-size:.7rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.voice-agent__status.is-speaking { color:#c6c4ff;background:rgba(94,92,210,.15);border-color:rgba(135,124,255,.28); }
+.voice-agent__status-dot { width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#8290aa; }
+.voice-agent__status.is-speaking .voice-agent__status-dot { background:#958cff;box-shadow:0 0 0 4px rgba(149,140,255,.14);animation:voiceDot 1s ease-in-out infinite; }
+.voice-agent__description { margin:12px 0 15px;color:var(--text-mid);font-size:.81rem;line-height:1.55; }
+.voice-agent__voice-row { display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:10px;margin:0 0 16px; }
+.voice-agent__voice-row label { color:#c4cde0;font-size:.79rem;font-weight:650; }
+.voice-agent__voice-row select { min-width:0;width:100%;height:40px;padding:0 32px 0 11px;border:1px solid var(--line-strong);border-radius:11px;color:var(--text-hi);background:#090f20;font:inherit;font-size:.78rem; }
+.voice-agent__voice-row select:focus { outline:none;border-color:rgba(88,191,220,.65);box-shadow:0 0 0 3px rgba(61,180,215,.16); }
+.voice-agent__voice-row option { color:var(--text-hi);background:#0b1122; }
+.voice-agent__ranges { display:grid;grid-template-columns:1fr 1fr;gap:15px; }
+.voice-agent__ranges .range { margin-bottom:7px; }
+.voice-agent__ranges .range__value { color:#b8c0ff;font-size:.73rem; }
+.voice-agent__ranges .range__input { height:5px;margin-top:9px;background:linear-gradient(90deg,#536bed 0%,#8874e8 var(--pct,50%),rgba(155,172,213,.2) var(--pct,50%),rgba(155,172,213,.2) 100%); }
+.voice-agent__ranges .range__input::-webkit-slider-thumb { background:#e9f1ff;border-color:#8794ff;box-shadow:0 2px 8px rgba(82,94,207,.35); }
+.voice-agent__ranges .range__input::-moz-range-thumb { background:#e9f1ff;border-color:#8794ff;box-shadow:0 2px 8px rgba(82,94,207,.35); }
+.voice-agent__footer { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line); }
+.voice-agent__privacy { display:inline-flex;align-items:center;gap:6px;color:var(--text-mid);font-size:.68rem; }
+.voice-agent__privacy svg { color:var(--cyan-soft); }
+.voice-agent__footer .btn { font-size:.75rem;padding:.48rem .82rem; }
+.voice-agent__error { margin:11px 0 0;color:#ffadb6;font-size:.76rem;line-height:1.45; }
+.voice-agent__unsupported { margin:12px 0 0;padding:10px 12px;border:1px solid rgba(255,198,111,.25);border-radius:12px;color:#f4d28f;background:rgba(170,112,31,.1);font-size:.78rem;line-height:1.5; }
+@keyframes voiceDot { 50% { box-shadow:0 0 0 6px rgba(149,140,255,0); } }
+@keyframes voicePulse { 50% { box-shadow:0 0 0 5px rgba(149,140,255,.1);transform:scale(1.02); } }
+@media(max-width:620px) { .voice-agent__head { align-items:flex-start;flex-direction:column; }.voice-agent__status { max-width:100%; }.voice-agent__ranges { gap:10px; }.voice-agent__footer { align-items:flex-start;flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .voice-agent__mark.is-speaking,.voice-agent__status.is-speaking .voice-agent__status-dot { animation:none; } }

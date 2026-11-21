@@ -1,0 +1,217 @@
+.viewport {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.viewport__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.viewport__bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewport__fps {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+.viewport__mirror {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--r-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-low);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.2s var(--ease);
+}
+.viewport__mirror:hover {
+  color: var(--text-hi);
+}
+.viewport__mirror.is-on {
+  color: var(--cyan);
+  border-color: rgba(34, 224, 255, 0.5);
+  background: rgba(34, 224, 255, 0.1);
+}
+
+.viewport__stage {
+  position: relative;
+  aspect-ratio: 4 / 3.2;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(45, 107, 255, 0.14), transparent 62%),
+    linear-gradient(180deg, #05080f, #03050b);
+  overflow: hidden;
+}
+
+.viewport__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #04060d;
+}
+.viewport__stage.is-mirrored .viewport__video {
+  transform: scaleX(-1);
+}
+
+.viewport__mock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.viewport__mesh {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(120, 160, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 160, 255, 0.07) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+.viewport__hand {
+  position: relative;
+  filter: drop-shadow(0 16px 40px rgba(45, 107, 255, 0.42));
+}
+
+.viewport__mockbadge {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--amber);
+  background: rgba(10, 14, 26, 0.85);
+  border: 1px solid rgba(255, 194, 75, 0.35);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+.viewport__frame {
+  position: absolute;
+  inset: 16px;
+  pointer-events: none;
+}
+.viewport__corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(34, 224, 255, 0.5);
+}
+.viewport__corner--tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 9px 0 0 0;
+}
+.viewport__corner--tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 9px 0 0;
+}
+.viewport__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 9px;
+}
+.viewport__corner--br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 9px 0;
+}
+
+.viewport__scan {
+  position: absolute;
+  inset-inline: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(34, 224, 255, 0.1), transparent);
+  animation: vpScan 3.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes vpScan {
+  0% {
+    transform: translateY(-140px);
+  }
+  100% {
+    transform: translateY(105%);
+  }
+}
+
+.viewport__hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.viewport__huditem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewport__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.015);
+  flex-wrap: wrap;
+}
+
+.viewport__tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+.viewport__tip svg {
+  color: var(--mint);
+}
+
+@media (max-width: 560px) {
+  .viewport__mockbadge {
+    font-size: 0.66rem;
+    padding: 0.32rem 0.6rem;
+  }
+  .viewport__hand {
+    transform: scale(0.82);
+  }
+}

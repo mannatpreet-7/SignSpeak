@@ -1,0 +1,195 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: var(--nav-h);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
+    backdrop-filter 0.35s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+
+.nav--scrolled {
+  background: rgba(6, 9, 20, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom-color: var(--line);
+}
+
+.nav__inner {
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text-hi);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.16rem;
+  letter-spacing: -0.03em;
+}
+.nav__brand:hover {
+  color: var(--text-hi);
+}
+
+.nav__mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgba(45, 107, 255, 0.28), rgba(34, 224, 255, 0.14));
+  border: 1px solid rgba(45, 107, 255, 0.4);
+  box-shadow: 0 8px 24px -12px rgba(45, 107, 255, 0.9);
+}
+.nav__mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav__wordmark span {
+  background: var(--grad-main);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  transition: all 0.3s var(--ease);
+}
+
+.nav--scrolled .nav__links {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--line);
+}
+
+.nav__link {
+  position: relative;
+  padding: 0.5rem 1rem;
+  border-radius: var(--r-pill);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-mid);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.nav__link:hover {
+  color: var(--text-hi);
+  background: rgba(255, 255, 255, 0.05);
+}
+.nav__link.is-active {
+  color: var(--text-hi);
+  background: rgba(45, 107, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(45, 107, 255, 0.32);
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav__status {
+  font-size: 0.74rem;
+  padding: 0.32rem 0.75rem;
+}
+
+.nav__burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav__burger span {
+  display: block;
+  width: 17px;
+  height: 1.6px;
+  background: var(--text-hi);
+  border-radius: 2px;
+  transition: transform 0.28s var(--ease), opacity 0.2s var(--ease);
+}
+.nav__burger.is-open span:nth-child(1) {
+  transform: translateY(6.6px) rotate(45deg);
+}
+.nav__burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+.nav__burger.is-open span:nth-child(3) {
+  transform: translateY(-6.6px) rotate(-45deg);
+}
+
+.nav__mobile-cta {
+  display: none;
+}
+
+.nav__scrim {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .nav .nav__status {
+    display: none;
+  }
+  .nav .nav__cta {
+    display: none;
+  }
+  .nav__burger {
+    display: flex;
+  }
+  .nav__links {
+    position: fixed;
+    inset: var(--nav-h) 0 auto 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 20px;
+    background: rgba(7, 11, 24, 0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    transform: translateY(-12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+  }
+  .nav__links.is-open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .nav__link {
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    border-radius: 12px;
+  }
+  .nav__mobile-cta {
+    display: block;
+    margin-top: 8px;
+  }
+  .nav__scrim {
+    display: block;
+    position: fixed;
+    inset: var(--nav-h) 0 0 0;
+    background: rgba(3, 5, 12, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: -1;
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SignSpeak MediaPipe local inference smoke test</title>
+    <style>body{font:16px system-ui;margin:32px auto;max-width:720px;padding:0 20px;color:#1d2232}#state{padding:12px 15px;border-radius:12px;background:#f1f3fa}img{display:block;max-width:320px;max-height:480px;margin-top:18px;border-radius:12px}</style>
+  </head>
+  <body>
+    <h1>MediaPipe Hands smoke test</h1>
+    <p id="state">Loading local library, WASM, graph and model…</p>
+    <img id="sample" src="/smoke/hands-real-test.jpg" alt="Unsplash test photo showing two raised hands" />
+    <script src="/mediapipe/hands.js"></script>
+    <script>
+      (async () => {
+        const state = document.querySelector('#state')
+        const image = document.querySelector('#sample')
+        const setState = (text) => { state.textContent = text }
+        try {
+          await image.decode()
+          if (!window.Hands) throw new Error('MediaPipe Hands global was not created by hands.js')
+          const detector = new Hands({ locateFile: (file) => `/mediapipe/${file}` })
+          detector.setOptions({ maxNumHands: 2, modelComplexity: 0, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 })
+          const result = await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error('Inference timed out after 20 seconds')), 20000)
+            detector.onResults((output) => {
+              clearTimeout(timeout)
+              resolve(output)
+            })
+            detector.send({ image }).catch(reject)
+          })
+          const hands = result.multiHandLandmarks || []
+          window.__mediapipeSmokeResult = { hands: hands.length, points: hands[0]?.length || 0 }
+          if (!hands.length || hands[0].length !== 21) throw new Error(`Expected 21 points; got ${hands[0]?.length || 0} landmarks from ${hands.length} hands`)
+          setState(`PASS — ${hands.length} hand(s), ${hands[0].length} real landmarks detected from a local photo. WASM, graph and model all loaded.`)
+          await detector.close()
+        } catch (error) {
+          window.__mediapipeSmokeError = error?.stack || String(error)
+          setState(`FAIL — ${error?.message || error}`)
+        }
+      })()
+    </script>
+  </body>
+</html>

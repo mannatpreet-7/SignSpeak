@@ -1,0 +1,33 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: rgba(34, 224, 255, 0.055);
+  border: 1px solid rgba(34, 224, 255, 0.22);
+  color: var(--text-mid);
+  font-size: 0.88rem;
+  margin-bottom: 22px;
+}
+
+.notice > svg {
+  color: var(--cyan);
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.notice__body p {
+  margin: 0;
+}
+.notice__body strong {
+  color: var(--text-hi);
+}
+
+.notice--warn {
+  background: rgba(255, 194, 75, 0.06);
+  border-color: rgba(255, 194, 75, 0.28);
+}
+.notice--warn > svg {
+  color: var(--amber);
+}

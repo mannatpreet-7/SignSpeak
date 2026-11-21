@@ -1,0 +1,6 @@
+.section-head .eyebrow .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(34, 224, 255, 0.9);
+}

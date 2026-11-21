@@ -1,0 +1,30 @@
+/* Live camera and MediaPipe landmark overlay */
+.viewport__landmarks { position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none; }
+.viewport__video { z-index:1; }
+.viewport__mock { z-index:1; }
+.viewport__mesh { z-index:0; }
+.viewport__frame { z-index:4; }
+.viewport__scan { z-index:2; }
+.viewport__hud { z-index:5; }
+.viewport__target-hint,.viewport__loading,.viewport__paused { position:absolute;z-index:5;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;color:#f7f8ff;background:rgba(25,29,49,.64);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);font-size:.78rem;font-weight:550;white-space:nowrap; }
+.viewport__target-hint { bottom:22px; }
+.viewport__target-hint.is-low { color:#ffe1a8;border-color:rgba(255,191,90,.34);background:rgba(69,48,22,.72); }
+.viewport__target-hint.is-recognized { color:#adf3d8;border-color:rgba(92,226,174,.3);background:rgba(15,54,47,.68); }
+.viewport__loading { bottom:22px; }
+.viewport__paused { top:50%;bottom:auto;transform:translate(-50%,-50%);padding:12px 18px;font-size:.9rem; }
+.viewport__spinner { width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:trackingSpin .8s linear infinite; }
+@keyframes trackingSpin { to { transform:rotate(360deg); } }
+.viewport__stage.is-paused .viewport__video { filter:brightness(.34) grayscale(.5); }
+.viewport__controls { align-items:center; }
+.viewport__control-actions { display:flex;gap:9px;flex-wrap:wrap; }
+.viewport__pause-icon { width:15px;text-align:center;font-size:.92rem;line-height:1; }
+.viewport__stop:hover:not(:disabled) { color:#b7475a;border-color:rgba(190,74,93,.25);background:#fff4f5; }
+.viewport__mockbadge { z-index:2; }
+@media(max-width:600px) {
+ .viewport__controls { align-items:stretch;flex-direction:column; }
+ .viewport__control-actions { width:100%; }
+ .viewport__control-actions .btn { flex:1;min-width:0;padding-inline:10px;font-size:.82rem; }
+ .viewport__tip { align-self:flex-start; }
+ .viewport__target-hint,.viewport__loading { bottom:14px;font-size:.68rem; }
+ .viewport__hud { top:10px;left:10px;font-size:.6rem; }
+}

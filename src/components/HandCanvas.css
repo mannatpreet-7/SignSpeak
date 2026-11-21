@@ -1,0 +1,25 @@
+.hand {
+  display: block;
+  line-height: 0;
+}
+
+.hand svg {
+  overflow: visible;
+  animation: handFloat 6s ease-in-out infinite;
+}
+
+@keyframes handFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand svg {
+    animation: none;
+  }
+}

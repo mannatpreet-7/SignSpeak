@@ -1,0 +1,22 @@
+{
+  "name": "signspeak",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SignSpeak — a browser-based communication prototype with local hand tracking and browser speech tools.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "preview": "vite preview --host --port 4173"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.2",
+    "vite": "^5.4.8"
+  }
+}

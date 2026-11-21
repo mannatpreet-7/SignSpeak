@@ -1,0 +1,9 @@
+MediaPipe Hands browser solution assets
+
+Source: @mediapipe/hands 0.4.1675469240
+Project: https://github.com/google/mediapipe
+License: Apache License 2.0
+License text: https://www.apache.org/licenses/LICENSE-2.0
+
+These JavaScript, WebAssembly and hand-landmark model assets are served locally by SignSpeak.
+No camera frames or hand landmarks are sent to a remote AI service.
