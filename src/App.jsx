@@ -17,7 +17,7 @@ import { ConversationProvider } from './context/ConversationContext.jsx'
 
 const TITLES = {
   '/': 'SignSpeak — Speak with your hands',
-  '/recognition': 'Live Gesture Recognition — SignSpeak',
+  '/recognition': 'Live Sign Recognition — SignSpeak',
   '/speech': 'Text-to-Speech — SignSpeak',
   '/conversation': 'Two-way Communication — SignSpeak',
   '/about': 'About SignSpeak — Assistive communication, built openly',

@@ -5,6 +5,7 @@ import Icon from '../components/Icon.jsx'
 import HandCanvas from '../components/HandCanvas.jsx'
 import { FEATURES, STEPS, STATS } from '../data/features.js'
 import { GESTURES } from '../data/gestures.js'
+import { ASL_ALPHABET } from '../data/aslAlphabet.js'
 import useReveal from '../hooks/useReveal.js'
 import './Home.css'
 
@@ -43,8 +44,8 @@ export default function Home() {
         <div className="wrap">
           <SectionHeading
             eyebrow="Capabilities"
-            title="A focused prototype for clearer exchanges"
-            subtitle="Explore five fixed pose rules, browser speech tools, and a session conversation. This is a starting point—not a complete sign-language system."
+            title="A working recogniser, made understandable"
+            subtitle="Fingerspell the ASL alphabet with an on-device model, express whole-hand phrases, and speak the result. Every recognised shape is described in plain language."
           />
 
           <div className="grid grid-3">
@@ -93,14 +94,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- Gesture library ---------- */}
+      {/* ---------- Recognition vocabulary ---------- */}
       <section className="section" id="library">
         <div className="wrap">
           <SectionHeading
-            eyebrow="Active pose rules"
-            title="Five fixed hand poses"
-            subtitle="These are generic geometric hand-pose mappings, not verified ISL signs. Other vocabulary and Dynamic Studio samples are not active recognition labels."
+            eyebrow="Recognition vocabulary"
+            title="Twenty-six letters, spelled and spoken"
+            subtitle="The trained model recognises the static ASL manual alphabet. J and Z involve motion, so they are marked as motion letters. Whole-hand phrases use transparent geometric rules."
           />
+
+          <div className="home-alphabet reveal" aria-label="ASL fingerspelling letters">
+            {ASL_ALPHABET.map((item) => (
+              <span key={item.letter} className={`home-alphabet__chip ${item.motion ? 'is-motion' : ''}`} title={item.description}>
+                {item.letter}
+              </span>
+            ))}
+          </div>
 
           <div className="scroll-x gesture-strip reveal">
             {ACTIVE_POSES.map((g) => (
@@ -111,7 +120,7 @@ export default function Home() {
                 <h3 className="gesture-card__name">{g.name}</h3>
                 <span className="gesture-card__aka">{g.aka}</span>
                 <ul className="gesture-card__phrases">
-                  <li>Current prototype output: “{ACTIVE_POSE_OUTPUTS[g.id]}”</li>
+                  <li>Recognised output: “{ACTIVE_POSE_OUTPUTS[g.id]}”</li>
                 </ul>
               </article>
             ))}
@@ -119,7 +128,7 @@ export default function Home() {
 
           <div className="center-action reveal">
             <Link to="/recognition" className="btn btn-ghost">
-              Open the full library
+              Open the live recogniser
               <Icon name="arrow" size={16} />
             </Link>
           </div>
@@ -138,9 +147,9 @@ export default function Home() {
               </span>
               <h2>Turn on your camera and say it with your hands</h2>
               <p>
-                Try the five-pose camera prototype or send typed messages in Conversation. Camera
-                frames and landmarks stay in this browser; optional speech features follow your
-                browser or operating-system provider’s privacy behavior.
+                Fingerspell a word or sign a whole-hand phrase in Live Recognition, then read or speak
+                the result. Camera frames and landmarks stay in this browser; optional speech features
+                follow your browser or operating-system provider’s privacy behaviour.
               </p>
               <div className="cta__actions">
                 <Link to="/recognition" className="btn btn-primary">

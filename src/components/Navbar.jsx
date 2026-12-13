@@ -6,7 +6,7 @@ import './Navbar.css'
 
 const PRIMARY_LINKS = [
   { to: '/', label: 'Home', icon: 'home' },
-  { to: '/recognition', label: 'Communicate', icon: 'communicate' },
+  { to: '/recognition', label: 'Recognise', icon: 'communicate' },
   { to: '/conversation', label: 'Conversation', icon: 'conversation' },
   { to: '/vocabulary', label: 'Vocabulary', icon: 'vocabulary' },
   { to: '/practice', label: 'Practice', icon: 'practice' },

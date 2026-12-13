@@ -2,7 +2,9 @@
 
 ## One-line description
 
-SignSpeak is a privacy-conscious browser prototype that connects five fixed, generic hand-pose rules to readable text, browser speech, and a shared conversation—plus optional browser dictation and prepared emergency phrases.
+SignSpeak is a privacy-conscious browser tool that recognises the **ASL manual alphabet** with an on-device neural network, spells and speaks your words, and describes every handshape — plus whole-hand phrase signs, browser dictation, and prepared emergency messages.
+
+> **Update (2026-12-13):** the recogniser is now a trained ASL fingerspelling model (~95.6% held-out), running fully in-browser. The five geometric pose rules remain as the "Common signs" vocabulary. See `CHANGELOG.md` and `ml/README.md`.
 
 ## Problem and solution
 

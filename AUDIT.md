@@ -2,6 +2,15 @@
 
 **Scope:** pre-change audit of the existing React/Vite project, all `src/` modules (pages, components, hooks, data, and styles), package metadata/lockfile, local MediaPipe assets, and existing smoke-test setup.
 
+## Update (2026-12-13) — trained model + recognition rebuild
+
+- Recognition now runs a **trained ASL fingerspelling model** (MLP 42 → 384 → 256 → 26, ~95.6% held-out accuracy) fully in the browser from `public/models/asl-fingerspelling.json`; the earlier five-rule classifier remains as the "Common signs" vocabulary, not the only recogniser.
+- Added `ml/` (reproducible training, export, parity fixtures, model card, dataset provenance) and an optional FastAPI `backend/`. The web app still needs no server.
+- Landmark features are now invariant to position, scale and in-plane rotation; `tests/asl-model.test.js` proves the JavaScript inference matches scikit-learn to within 2e-2. Test count is 32.
+- Fixed a latent bug where the rotation-alignment cancelled the wrong sign, leaving the feature rotation-dependent; corrected in both `ml/train.py` and `src/data/aslLandmarks.js`.
+- Recognition UI rebuilt: mode toggle, descriptive result card, word/sentence builder, practice challenge, alphabet reference. Home/About/Practice/Vocabulary copy updated to match; added MIT `LICENSE`.
+- Still true: not a complete sign-language translator; static handshapes only (J/Z are motion); accuracy is dataset held-out, not a device benchmark; no independent accessibility audit.
+
 ## First implementation slice (2026-11-15)
 
 - Completed the P0 speech-input/session-conversation slice: explicit provider-processing disclosure and opt-in; interim/final dictated text; permission/unsupported handling; session messages shared across routes; accepted static pose phrases enter Conversation.

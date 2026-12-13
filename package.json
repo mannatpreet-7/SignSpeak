@@ -8,7 +8,10 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
-    "preview": "vite preview --host --port 4173"
+    "preview": "vite preview --host --port 4173",
+    "ml:train": "python ml/train.py --mirror --augment 4 --epochs 240",
+    "ml:fixture": "python ml/verify_fixture.py",
+    "backend": "uvicorn backend.app:app --reload --port 8000"
   },
   "dependencies": {
     "react": "^18.3.1",

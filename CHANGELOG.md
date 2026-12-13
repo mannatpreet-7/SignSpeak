@@ -1,6 +1,17 @@
 # Changelog
 
-Meaningful product and engineering changes are recorded here. Dates use the project’s working date.
+Meaningful product and engineering changes are recorded here. Dates use the project’s working date. Entries are reverse-chronological.
+
+## 2026-12-13 — Trained ASL fingerspelling model + recognition rebuild
+
+- Replaced the five-rule-only recogniser with a **trained ASL fingerspelling model**: an MLP (42 → 384 → 256 → 26) trained on ~40,900 public MediaPipe landmark frames from three MIT-licensed datasets, reaching **95.6% held-out accuracy** (macro F1 95.8%).
+- Added `ml/` — a reproducible training pipeline (`train.py`), a parity verifier (`verify_fixture.py`), a float16 re-export utility (`reexport.py`), dataset provenance (`data/README.md`), and a model card (`README.md`).
+- Exported the network to `public/models/asl-fingerspelling.json` as base64 **float16** tensors (~320 KB) and implemented the forward pass in `src/data/aslModel.js`, so recognition runs entirely in the browser with no server and no WASM runtime.
+- Added `src/data/aslLandmarks.js`, a landmark normaliser invariant to position, scale and **in-plane rotation**, kept in lock-step with the Python feature extraction (verified by `tests/asl-model.test.js`).
+- Rebuilt the Recognition page around two vocabularies — **Finger-spelling (A–Z)** and **Common signs** — with a descriptive result card (letter, confidence, runner-up guesses, handshape description), a word/sentence builder, letter-by-letter speech, and a random-letter practice challenge.
+- Added whole-hand phrase signs, the ASL manual alphabet reference, and alphabet descriptions (`src/data/aslAlphabet.js`); refreshed Home, About, Practice, Vocabulary and navigation copy to match.
+- Added an **optional FastAPI backend** (`backend/`) that serves the same trained model (`/health`, `/model-card`, `/predict`).
+- Added 3 dependency-free tests (32 total) including a check that the JavaScript forward pass reproduces scikit-learn to within 2e-2. Added an MIT `LICENSE` and a dataset/third-party notice.
 
 ## 2026-11-15 — Local personal gesture-matching experiment
 

@@ -15,3 +15,15 @@ smoke-dist
 .env.*
 !.env.example
 .sudo_as_admin_successful
+
+# Machine-learning datasets are re-downloadable (see ml/data/README.md)
+ml/data/*
+!ml/data/README.md
+ml/artifacts/*
+!ml/artifacts/metrics.json
+!ml/artifacts/fixture.json
+__pycache__/
+*.pyc
+backend/models/*.joblib
+.venv
+venv/

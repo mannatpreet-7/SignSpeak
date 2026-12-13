@@ -89,9 +89,10 @@ export default function Vocabulary() {
 
         <Notice>
           <p>
-            <strong>Vocabulary is not model training.</strong> Adding a term here does not teach the
-            webcam recognizer to recognize it. The current recognizer remains a five-pose, static
-            prototype; future models can map predictions to these stable vocabulary IDs.
+            <strong>Vocabulary is not model training.</strong> This catalog is a reference layer for
+            Indian Sign Language terms and stays separate from recognition. The webcam recogniser has
+            its own trained ASL fingerspelling model (26 letters) and a small set of whole-hand phrase
+            signs — see <strong>Practice</strong> and <strong>Live Recognition</strong> for those.
           </p>
         </Notice>
 

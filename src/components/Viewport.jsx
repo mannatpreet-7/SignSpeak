@@ -7,6 +7,7 @@ import './RecognitionTracking.css'
 export default function Viewport({
   stream,
   demoGesture,
+  mode = 'letters',
   running,
   paused,
   mirror,
@@ -27,6 +28,7 @@ export default function Viewport({
     if (playPromise?.catch) playPromise.catch(() => {})
   }, [stream, videoRef])
 
+  const letters = mode !== 'signs'
   const status = !running
     ? 'Camera off'
     : paused
@@ -38,18 +40,18 @@ export default function Viewport({
           : detection?.status === 'recognizing'
             ? 'Recognising'
             : detection?.status === 'recognized'
-              ? 'Gesture recognised'
+              ? 'Sign recognised'
               : detection?.status === 'low-confidence'
                 ? 'Ambiguous pose'
                 : 'Looking for hand'
   const feedbackHint = detection?.status === 'low-confidence'
-    ? 'Ambiguous pose · adjust your hand and hold steady'
+    ? 'Not sure yet · adjust your hand and hold steady'
     : detection?.status === 'recognizing'
-      ? 'Recognising · keep the pose steady'
+      ? 'Reading the sign · keep it steady'
       : detection?.status === 'recognized'
-        ? 'Gesture recognised'
+        ? 'Sign recognised'
         : detection?.status === 'hand-detected'
-          ? 'Hand detected · try one of the five poses'
+          ? (letters ? 'Hand detected · shape a letter and hold' : 'Hand detected · try a whole-hand sign')
           : 'Place one hand in the frame'
 
   return (
@@ -81,7 +83,9 @@ export default function Viewport({
         {!stream && (
           <div className="viewport__mock">
             <div className="viewport__mesh" aria-hidden="true" />
-            <HandCanvas gesture={demoGesture} size={230} className="viewport__hand" />
+            {demoGesture
+              ? <HandCanvas gesture={demoGesture} size={230} className="viewport__hand" />
+              : <div className="viewport__mock-letters" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>}
             <div className="viewport__mockbadge">
               <Icon name="camera" size={13} />
               Camera preview · ready when you are

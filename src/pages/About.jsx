@@ -21,27 +21,27 @@ const VALUES = [
   {
     icon: 'layers',
     title: 'Transparent by design',
-    body: 'The current recognizer is a small, inspectable set of geometric rules rather than a claimed trained neural model. Its five active pose labels and limitations are shown in the product.'
+    body: 'The fingerspelling model is trained in the open from public datasets with a reproducible pipeline (ml/), and its held-out accuracy and confusions are documented. Whole-hand phrases use similarly inspectable geometric rules.'
   },
 ]
 
 const ROADMAP = [
   {
-    phase: 'Current · Prototype',
-    title: 'Local communication loop',
-    items: ['Five fixed geometric pose rules', 'Browser text-to-speech', 'Typed, dictated, and gesture phrases in one session conversation'],
+    phase: 'Shipped · Recognition',
+    title: 'On-device fingerspelling',
+    items: ['26-letter ASL model trained on ~40,000 landmarks', 'A descriptive result card for every letter', 'Left/right-hand robustness through mirror augmentation'],
     state: 'done',
   },
   {
-    phase: 'Current · Data collection',
-    title: 'Dynamic Gesture Studio',
-    items: ['Record timestamped hand landmarks', 'User-entered, unverified labels', 'Local IndexedDB and JSON backup'],
+    phase: 'Shipped · Evidence',
+    title: 'Measured, not just claimed',
+    items: ['Stratified 20% hold-out evaluation', 'Per-letter report and confusion matrix in ml/artifacts', 'A Node test proving the browser matches scikit-learn'],
     state: 'done',
   },
   {
-    phase: 'Next · Validation first',
-    title: 'Reliability and evidence',
-    items: ['Test recognition against held-out samples', 'Improve lifecycle and accessibility coverage', 'Only add gestures after evaluation'],
+    phase: 'Next · Broader language',
+    title: 'Beyond the manual alphabet',
+    items: ['Motion letters (J / Z) and two-handed signs', 'More whole-hand vocabulary with validation', 'Testing with Deaf signers and community feedback'],
     state: 'next',
   },
 ]
@@ -72,10 +72,10 @@ export default function About() {
               Technology that <span className="gradient-text">listens</span> before it speaks
             </h1>
             <p className="lead">
-              SignSpeak is a prototype exploring how a small set of visible hand poses, typed
-              messages, and browser speech tools can support a short communication exchange.
-              It focuses on a transparent, local camera pipeline and keeps its recognition and
-              accessibility limitations explicit.
+              SignSpeak is an assistive communication project. It recognises the ASL manual alphabet
+              with a trained on-device model, turns letters into words you can speak aloud, and
+              describes each handshape in plain language — while keeping a transparent, local camera
+              pipeline and stating its limits.
             </p>
             <div className="about__herobuttons">
               <Link to="/recognition" className="btn btn-primary">
@@ -149,16 +149,16 @@ export default function About() {
               <span className="label">Project at a glance</span>
               <ul className="about__stats">
                 <li>
-                  <strong>5</strong>
-                  <span>Fixed geometric pose rules currently accepted</span>
+                  <strong>26</strong>
+                  <span>ASL letters recognised by the trained model</span>
+                </li>
+                <li>
+                  <strong>~95%</strong>
+                  <span>Held-out accuracy on unseen landmark frames</span>
                 </li>
                 <li>
                   <strong>21</strong>
                   <span>Hand landmarks from the local tracker</span>
-                </li>
-                <li>
-                  <strong>0</strong>
-                  <span>Paid API dependencies in the app</span>
                 </li>
                 <li>
                   <strong>Local</strong>
@@ -180,7 +180,7 @@ export default function About() {
           <SectionHeading
             eyebrow="Under the hood"
             title="A browser-first technical stack"
-            subtitle="React and Vite host a local MediaPipe camera path plus browser-provided speech APIs. Third-party notices are kept with their assets; this project has no declared license file yet."
+            subtitle="React and Vite host a local MediaPipe camera path, an in-browser neural network exported from the Python training pipeline, and browser-provided speech APIs."
           />
 
           <div className="grid grid-3 reveal">
@@ -250,12 +250,13 @@ export default function About() {
             <div className="cta__copy">
               <span className="pill pill-cyan">
                 <span className="dot" style={{ color: 'var(--cyan)' }} />
-                Prototype · limitations disclosed
+                Shipped · documented accuracy
               </span>
-              <h2>Help us validate the gesture engine</h2>
+              <h2>Try fingerspelling with your own hands</h2>
               <p>
-                The next step is careful testing with varied hands, camera conditions, and held-out
-                samples before changing the five current pose rules or adding more labels.
+                The model recognises static handshapes — not grammar or motion. Test it with your own
+                hands, then read the model card in <code>ml/README.md</code> to see exactly how it was
+                trained and where it can fail.
               </p>
               <div className="cta__actions">
                 <Link to="/recognition" className="btn btn-primary">

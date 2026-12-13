@@ -9,31 +9,38 @@ export const FEATURES = [
     accent: 'blue',
   },
   {
+    id: 'model',
+    icon: 'spark',
+    title: 'Trained ASL fingerspelling model',
+    body: 'A small neural network trained on ~40,000 landmark frames recognises the 26 letters of the ASL manual alphabet with ~95% held-out accuracy — running entirely on your device, with no server round-trip.',
+    accent: 'violet',
+  },
+  {
     id: 'tts',
     icon: 'wave',
-    title: 'Browser speech output',
-    body: 'Send accepted pose phrases or your typed text to the browser’s speech synthesizer, with voice and playback controls where the browser supports them.',
+    title: 'Speak the letters you spell',
+    body: 'Recognised letters are spelled into words and read aloud by the browser’s speech synthesizer, with voice, pitch, rate and volume controls where the browser supports them.',
     accent: 'cyan',
   },
   {
     id: 'privacy',
     icon: 'shield',
     title: 'Camera data stays local',
-    body: 'Camera frames and hand landmarks are processed in this browser and are not sent to a SignSpeak server. Optional browser speech recognition has separate provider privacy behavior.',
+    body: 'Camera frames and hand landmarks are processed in this browser and are not sent to a SignSpeak server. Optional browser speech recognition has separate provider privacy behaviour.',
     accent: 'mint',
   },
   {
     id: 'library',
     icon: 'grid',
-    title: 'Small, transparent pose set',
-    body: 'Five legacy static hand poses are accepted by the current geometric rules. Dynamic Studio also offers an optional local nearest-example experiment using user-labelled sequences; it does not alter the static rules or provide verified sign-language recognition.',
-    accent: 'violet',
+    title: 'Letters and whole-hand signs',
+    body: 'Fingerspell letters A–Z, or switch to whole-hand phrase signs such as Hello, Yes, Peace, Point and Help. Both vocabularies are documented with a description of each shape.',
+    accent: 'blue',
   },
   {
     id: 'conversation',
     icon: 'message',
     title: 'Shared conversation',
-    body: 'Bring typed messages, browser-dictated speech, and accepted pose phrases into one session conversation; use browser speech output to read messages aloud.',
+    body: 'Bring spelled words, typed messages, browser-dictated speech, and accepted signs into one session conversation; use browser speech output to read messages aloud.',
     accent: 'amber',
   },
   {
@@ -47,7 +54,7 @@ export const FEATURES = [
     id: 'a11y',
     icon: 'access',
     title: 'Accessibility foundations',
-    body: 'The interface includes keyboard focus styling, reduced-motion rules, labels, and responsive layouts. This prototype has not been independently accessibility-certified.',
+    body: 'The interface includes keyboard focus styling, reduced-motion rules, labels, and responsive layouts. This project has not been independently accessibility-certified.',
     accent: 'blue',
   },
 ]
@@ -67,14 +74,14 @@ export const STEPS = [
   },
   {
     n: '03',
-    title: 'Match a pose',
-    body: 'Hand-joint angles are compared with five fixed, hand-written pose rules. Unmatched or ambiguous poses are withheld; this is not a trained neural classifier.',
-    icon: 'grid',
+    title: 'Classify',
+    body: 'Landmarks are normalised for position, scale and rotation, then scored by the trained model (letters) or geometric rules (whole-hand signs). Unclear shapes are withheld.',
+    icon: 'spark',
   },
   {
     n: '04',
     title: 'Communicate',
-    body: 'Accepted phrases can be added to a session conversation and read aloud by the browser’s speech synthesizer.',
+    body: 'Letters spell words you can commit to a message, and accepted signs become phrases — both can be read aloud and shared in the conversation.',
     icon: 'wave',
   },
 ]
@@ -84,15 +91,15 @@ export const TECH_STACK = [
   { name: 'Vite 5', role: 'Build tooling', tone: 'violet' },
   { name: 'React Router 6', role: 'Client-side routes', tone: 'blue' },
   { name: 'MediaPipe Hands', role: 'Local hand landmarks', tone: 'mint' },
-  { name: 'Web Speech APIs', role: 'Browser speech input/output', tone: 'amber' },
-  { name: 'IndexedDB', role: 'Local dynamic recording library', tone: 'rose' },
+  { name: 'scikit-learn MLP', role: 'Trained fingerspelling model', tone: 'amber' },
+  { name: 'Web Speech APIs', role: 'Browser speech input/output', tone: 'rose' },
 ]
 
 export const STATS = [
-  { value: '5', label: 'Fixed static pose rules' },
+  { value: '26', label: 'ASL letters recognised' },
+  { value: '~95%', label: 'Held-out accuracy' },
   { value: '21', label: 'Landmarks per tracked hand' },
-  { value: 'Local', label: 'Camera/landmark processing' },
-  { value: '0', label: 'Paid API dependencies' },
+  { value: 'Local', label: 'On-device processing' },
 ]
 
 export const GESTURE_COUNT = GESTURES.length

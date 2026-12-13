@@ -1,92 +1,135 @@
-# SignSpeak
+# SignSpeak 🤟
 
-**Speak with your hands. Communicate without barriers.**
+**Speak with your hands.** SignSpeak is a browser-based assistive communication tool that
+recognises the **ASL manual alphabet** with an on-device neural network, turns letters into
+words you can speak aloud, and describes every recognised handshape in plain language.
 
-SignSpeak is a browser-based assistive communication prototype. It connects a small set of fixed hand-pose rules, typed and browser-dictated messages, and browser speech output. It is **not** a complete Indian Sign Language (ISL) recognizer or a trained neural classifier.
+It is honest about what it is: a **fingerspelling and phrase-sign** tool that runs locally,
+not a full sign-language translator or a substitute for an interpreter.
 
-## What works
+---
 
-- **Live Recognition (`/#/recognition`)** — requests camera permission, runs local MediaPipe Hands, draws 21 landmarks, and applies hand-written joint-angle rules for five generic static poses: open palm → “Hello”, thumbs up → “Yes”, closed fist → “I need help”, peace pose → “Peace”, and index point → “I need this”. Stable matches can be added to the session conversation and optionally spoken.
-- **Conversation (`/#/conversation`)** — session-scoped messages from typing, browser speech recognition, or accepted pose phrases; timestamps; message speech playback; clear control. Typed input works even if microphone recognition is unsupported.
-- **Emergency (`/#/emergency`)** — six prepared messages with selectable phrase, browser speech, copy, and system sharing. It does not call or notify emergency services.
-- **Speech (`/#/speech`)** — text-to-speech through `speechSynthesis`, where provided by the browser/operating system, with voice, pitch, rate, volume, presets, and an in-memory history.
-- **Vocabulary (`/#/vocabulary`)** — a small reference catalog that distinguishes dictionary entries from the unverified legacy pose labels.
-- **Dynamic Studio (`/#/dynamic-studio`)** — record timestamped 21-point landmark sequences, enter your own labels, preview, edit, delete, store in IndexedDB, and validate JSON imports/exports. Its optional personal matcher compares a temporary test sequence with your saved examples after minimum-sample and internal separability checks. It is experimental, stays local, and does not change the five fixed static rules.
-- **Home and About** — product overview, current architecture, privacy boundaries, and limitations.
+## Highlights
 
-The data module contains additional illustrative pose/phrase definitions; only the five labels above are active in live recognition.
+- **Trained ASL fingerspelling model** — a small MLP (42 → 256 → 128 → 26) trained on
+  ~40,000 public MediaPipe landmark frames, scoring **~95% on a stratified hold-out**.
+- **Runs entirely in your browser** — the network is exported to
+  `public/models/asl-fingerspelling.json` (~250 KB) and executed in JavaScript. No server,
+  no WASM runtime, no camera frames leaving your device.
+- **Descriptive results** — every recognised letter shows its confidence, runner-up guesses,
+  and a plain-language description of the handshape.
+- **Spell and speak** — letters build a word; Space commits it to a message; the browser
+  speech synthesizer reads letters, words and messages aloud.
+- **Whole-hand phrase signs** — switch vocabulary to geometric signs such as Hello, Yes,
+  Peace, Point and Help.
+- **Practice mode** — a random-letter challenge plus a full alphabet reference.
+- **Optional FastAPI backend** — the same trained model served over HTTP for other clients.
+- **No paid APIs.** Only React, Vite, React Router, local MediaPipe assets and Web Speech.
 
-## Run locally
-
-Requirements: a current Node.js release and npm.
+## Quickstart
 
 ```bash
 npm ci
-npm run dev
+npm run dev      # open the printed localhost URL
 ```
 
-Open the local Vite URL (normally `http://localhost:5173`). Camera and microphone APIs require a secure context: localhost or HTTPS. Camera access begins only after the user selects the camera button.
-
-Useful commands:
+Camera and microphone require a secure context (localhost or HTTPS). Camera access starts
+only when you press **Start Camera**.
 
 ```bash
-npm test       # Node built-in tests for pose rules, recordings, and personal matcher
-npm run build  # production assets in dist/
-npm run preview
+npm test         # Node tests: geometry rules, ML parity, matcher, recordings, smoothing
+npm run build    # production build in dist/
+npm run preview  # serve the build
 ```
 
-All nine route paths (including not-found) can also be rendered in the SSR smoke check:
+## How recognition works
+
+```
+webcam ─▶ MediaPipe Hands ─▶ 21 landmarks ─▶ normalise ─┬─▶ MLP model  ─▶ A–Z letter
+                                                        └─▶ geometry   ─▶ whole-hand sign
+                                                                              │
+                        stable across frames? ── yes ─▶ commit letter/word/phrase ─▶ speak or share
+```
+
+Landmarks are made invariant to position, distance and in-plane rotation before scoring
+(`src/data/aslLandmarks.js`, mirrored in `ml/train.py`). A temporal gate confirms a shape
+before it is committed, so a recognised letter is not repeated while you hold it.
+
+## The trained model
+
+| | |
+| --- | --- |
+| Task | Static ASL manual alphabet (26 classes) |
+| Input | 21 MediaPipe hand landmarks → 42 normalised features |
+| Architecture | MLP, 256 + 128 ReLU hidden units, softmax |
+| Training data | ~40,900 frames from three MIT-licensed datasets |
+| Held-out accuracy | ≈95% (see `ml/artifacts/metrics.json`) |
+| Inference | In-browser (`src/data/aslModel.js`); optional `/predict` API |
+
+Train and export it yourself:
 
 ```bash
-npx vite build --config vite.ssr.config.js
-node smoke-dist/ssr-check.js
+pip install -r ml/requirements.txt
+python ml/train.py --mirror --augment 4 --epochs 240
+python ml/verify_fixture.py
+npm test
 ```
 
-## Speech input and privacy
+See [`ml/README.md`](ml/README.md) for the full pipeline and model card, and
+[`ml/data/README.md`](ml/data/README.md) for dataset provenance.
 
-Conversation’s speech input uses the browser’s `SpeechRecognition` or `webkitSpeechRecognition` API when available. The UI requires an explicit checkbox acknowledgement before enabling the microphone. **The browser or its recognition provider may process audio outside the device.** SignSpeak does not store raw audio; provider behavior, availability, language coverage, and permissions vary by browser and operating system. If that processing is not acceptable or the API is unavailable, use typing or the gesture phrase workflow.
+## Optional backend
 
-Camera frames and live hand landmarks are processed in the browser and are not uploaded to a SignSpeak server. The app does not save camera footage. If you choose to record in Dynamic Studio, landmark sequences and your labels are stored in this browser’s IndexedDB database `signspeak-dynamic-gesture-studio`, object store `recordings`. JSON export creates a file on your device; sharing that file is your choice. Conversation messages last for the current app session and are cleared when the page reloads. Text-to-speech is also browser/OS provided; some voices may rely on provider-backed services. Check the privacy settings for your browser and selected voice.
+The web app does not need a server. To use the same model from other clients:
 
-## Architecture
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.app:app --port 8000
+```
 
-```text
+`GET /health`, `GET /model-card`, `POST /predict`. See [`backend/README.md`](backend/README.md).
+
+## Project layout
+
+```
 src/
-  App.jsx                         Routes and app shell
-  context/ConversationContext.jsx Session message store across routes
-  components/                     Reusable UI, landmark views, conversation and speech controls
-  data/                           Pose definitions, vocabulary, recording validation, local matcher, IndexedDB access
-  hooks/
-    useHandTracking.js            Local MediaPipe + five geometric pose rules + temporal gate
-    useDynamicLandmarks.js        Separate local MediaPipe stream for Dynamic Studio
-    useMediaStream.js             Camera permission, stream lifecycle, device errors
-    useSpeechRecognition.js       Browser speech-to-text adapter
-    useSpeechSynthesis.js         Browser speech output adapter
-  pages/                          Home, Recognition, Conversation, Speech, Emergency, About, Vocabulary, Dynamic Studio
-  styles/                         Shared responsive design and motion preferences
-  utils/landmarkCanvas.js         Skeleton drawing for Dynamic Studio playback
-public/mediapipe/                 Local MediaPipe Hands JS, graph, WASM and model assets
-smoke/                            SSR route check and local detector fixture
- tests/                            Node built-in static, recording, and personal-matcher tests
+  data/aslModel.js        In-browser MLP inference from the exported weights
+  data/aslLandmarks.js    Landmark normalisation (matches ml/train.py)
+  data/aslAlphabet.js     Descriptions of the 26 ASL letter handshapes
+  hooks/useHandTracking.js MediaPipe + ML/geometry classification + stability gate
+  pages/Recognition.jsx   Live recognition: spell, speak, practise
+  components/SignResultCard.jsx  Descriptive result card
+  components/TextBuilder.jsx     Word and sentence builder
+ml/                       Training pipeline, model card, metrics, parity fixtures
+backend/                  Optional FastAPI service
+public/mediapipe/         Local MediaPipe Hands assets
+public/models/            Exported browser model
+tests/                    Node tests (run with `npm test`)
 ```
 
-No SignSpeak backend or paid API is required. React, Vite, and React Router are the direct app dependencies. MediaPipe assets are served locally from `public/mediapipe/`.
+## Privacy
 
-## Testing and validation
+Camera frames and hand landmarks are processed in the browser and are **not** uploaded to a
+SignSpeak server. The app does not save camera footage. Conversation messages last for the
+current session. Optional browser **speech recognition** may send audio to the browser
+provider (the UI requires explicit acknowledgement before enabling the microphone); text
+sent to **speech synthesis** may also be provider-backed depending on the voice. SignSpeak
+does not store raw audio.
 
-Run `npm test`, `npm run build`, and the SSR smoke commands above. `TESTING.md` contains a manual test checklist for live camera, browser microphone, voice output, privacy, navigation, storage, and responsive behavior. `HACKATHON.md` contains an architecture diagram, honest demo flow, pitch outline, limitations, and team role split.
+## Limitations (please read)
 
-The committed Node tests use synthetic landmarks to check the five fixed angle rules, unknown rejection, recording schema validation, and the experimental personal matcher’s minimum-sample/separability logic. Synthetic geometry and the matcher’s leave-one-out sample agreement are **not** evidence of real-world recognition accuracy. A mocked-browser interaction pass has exercised dictated/interim message flow, explicit consent gating, permission errors, typed fallback, session routing, and one narrow mobile viewport. It does not replace testing with a physical webcam/microphone on target browsers.
+- Recognises **static handshapes**, not grammar, facial expression or motion. **J and Z**
+  are motion letters and are labelled as such.
+- Letters that differ mainly in hand **depth** (M / N / S / T) are the hardest for the
+  current x/y-only model.
+- It is **ASL fingerspelling** plus a small set of illustrative phrase signs — not a
+  complete Indian Sign Language or ASL translator.
+- Accuracy depends on lighting, framing, camera quality and hand visibility. Reported
+  accuracy is on a held-out split of the training datasets, not a device-wide benchmark.
+- Not independently accessibility-certified and not a substitute for a human interpreter.
 
-## Known limitations
+## License
 
-- Five generic static pose rules plus an experimental nearest-example comparison against user-labelled dynamic samples; no trained neural classifier, full sentence recognition, or complete ISL translation.
-- Pose-to-word associations are legacy generic mappings and are not verified as authentic ISL signs. The vocabulary page links its dictionary references separately from recognizer labels.
-- No held-out dataset, independent accuracy/false-positive measurement, or device-wide latency/FPS claim is available. Lighting, hand shape, framing, and camera quality affect performance.
-- Speech recognition support and provider privacy behavior vary. Browser voices and speech synthesis can vary too.
-- Conversation is held in memory for this app session, not encrypted or saved as a transcript.
-- Dynamic Studio’s personal matcher is a local nearest-neighbor experiment, not neural model training or a verified recognizer. The internal sample agreement is not real-world accuracy; unclear matches and camera variation can cause errors.
-- Emergency phrases do not contact responders or emergency services.
-- The interface now uses a coordinated premium-dark palette across the main conversation, emergency, voice-agent, sentence, navigation, and shared surfaces. Final device contrast/accessibility review remains part of the manual checklist.
-- No project `LICENSE` file is currently included. Third-party assets retain their own licenses/notices.
-- `npm audit` reports 4 findings (3 moderate, 1 high). The available fixes require major upgrades (Vite 5→8 and React Router 6→7), so these remain unresolved to preserve the requested architecture until a planned compatibility migration.
+Project code is released under the [MIT License](LICENSE). MediaPipe assets under
+`public/mediapipe/` retain their own notices (`public/mediapipe/NOTICE.txt`). Training
+datasets keep their own licenses — see `ml/data/README.md`.

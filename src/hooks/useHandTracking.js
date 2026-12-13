@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { GESTURES } from '../data/gestures.js'
-import { extractLandmarkFeatures, isValidHandLandmarks, jointAngleDegrees } from '../data/landmarkFeatures.js'
+import { isValidHandLandmarks, jointAngleDegrees } from '../data/landmarkFeatures.js'
 import { LANDMARK_SMOOTHER_CONFIG, OneEuroLandmarkSmoother } from '../data/landmarkSmoother.js'
-import { classifyLandmarkKnn, LANDMARK_KNN_CONFIG, LANDMARK_KNN_MODEL } from '../data/gestureKnn.js'
 import { RECOGNITION_STABILITY_CONFIG, RecognitionStabilityGate } from '../data/recognitionStability.js'
+import { loadAslModel, predictAslLetters } from '../data/aslModel.js'
+import { ASL_ALPHABET_BY_LETTER } from '../data/aslAlphabet.js'
 
 const MP_PATH = '/mediapipe/'
 const REQUIRED_MP_ASSETS = [
@@ -31,6 +32,12 @@ const GESTURE_TEXT = {
   point: 'I need this',
   fist: 'I need help',
 }
+
+/** Minimum softmax probability before a letter is shown at all. */
+export const LETTER_MIN_CONFIDENCE = 0.55
+/** Minimum gap between the best and second-best letter before it counts as clear. */
+export const LETTER_MIN_MARGIN = 0.12
+
 let handsLibraryPromise
 
 function loadHandsLibrary() {
@@ -77,7 +84,7 @@ async function verifyLocalAssets() {
 const ANGLE_THRESHOLD_DEGREES = 145
 const MIN_CLEAR_ANGLE_MARGIN_DEGREES = 10
 
-/** Five legacy rules remain authoritative; this is not a trained ISL recognizer. */
+/** Geometric rules for the small set of illustrative whole-hand signs. */
 export function classifyHandPose(landmarks) {
   if (!isValidHandLandmarks(landmarks)) return null
   const fingerAngles = [
@@ -111,8 +118,6 @@ export function classifyHandPose(landmarks) {
           ? [false, false, false, false, true]
           : [false, false, false, false, false]
 
-  // This is a rule-margin, not a probability: how far each required finger angle
-  // is from the classifier's 145° cutoff. Near-cutoff shapes are withheld as low.
   const angleMargins = expected
     .map((isExtended, index) => isExtended === null
       ? null
@@ -126,6 +131,24 @@ export function classifyHandPose(landmarks) {
     gesture: GESTURES.find((gesture) => gesture.id === id),
     phrase: GESTURE_TEXT[id],
     matchQuality,
+  }
+}
+
+/** Build the display payload for a fingerspelling prediction, or null. */
+export function classifyAslLetter(landmarks, model) {
+  if (!model) return null
+  const prediction = predictAslLetters(landmarks, model)
+  if (!prediction?.top) return null
+  const [best, second] = prediction.ranked
+  const margin = best.confidence - (second?.confidence ?? 0)
+  const clear = best.confidence >= LETTER_MIN_CONFIDENCE && margin >= LETTER_MIN_MARGIN
+  return {
+    letter: best.letter,
+    confidence: best.confidence,
+    margin,
+    clear,
+    alternatives: prediction.ranked.slice(0, 4).map((item) => ({ letter: item.letter, confidence: item.confidence })),
+    info: ASL_ALPHABET_BY_LETTER[best.letter] || null,
   }
 }
 
@@ -188,19 +211,46 @@ function drawLandmarks(canvas, video, landmarks, mirrored) {
   })
 }
 
-/** Runs MediaPipe Hands locally against the active video stream and paints landmarks. */
-export default function useHandTracking({ videoRef, canvasRef, stream, enabled, mirror, onRecognized }) {
+/**
+ * Runs MediaPipe Hands locally, paints landmarks, and classifies the current
+ * hand shape. `mode` selects the vocabulary:
+ *   'letters' → trained ASL fingerspelling model (A–Z)
+ *   'signs'   → geometric whole-hand signs (hello / yes / peace / point / fist)
+ */
+export default function useHandTracking({ videoRef, canvasRef, stream, enabled, mirror, mode = 'letters', onRecognized }) {
   const [detection, setDetection] = useState(null)
   const [fps, setFps] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [modelStatus, setModelStatus] = useState('idle')
   const enabledRef = useRef(enabled)
   const mirrorRef = useRef(mirror)
+  const modeRef = useRef(mode)
   const onRecognizedRef = useRef(onRecognized)
+  const modelRef = useRef(null)
 
   useEffect(() => { enabledRef.current = enabled }, [enabled])
   useEffect(() => { mirrorRef.current = mirror }, [mirror])
+  useEffect(() => { modeRef.current = mode }, [mode])
   useEffect(() => { onRecognizedRef.current = onRecognized }, [onRecognized])
+
+  useEffect(() => {
+    let cancelled = false
+    setModelStatus('loading')
+    loadAslModel()
+      .then((model) => {
+        if (cancelled) return
+        modelRef.current = model
+        setModelStatus('ready')
+      })
+      .catch((modelError) => {
+        if (cancelled) return
+        modelRef.current = null
+        setModelStatus('error')
+        setError(modelError.message)
+      })
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     if (!stream) {
@@ -233,12 +283,15 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
       const next = { status, ...fields }
       const same = lastPublishedDetection?.status === next.status &&
         lastPublishedDetection?.handPresent === next.handPresent &&
-        lastPublishedDetection?.gesture?.id === next.gesture?.id &&
-        lastPublishedDetection?.matchQuality === next.matchQuality &&
-        lastPublishedDetection?.shadowClassId === next.shadowClassId
+        lastPublishedDetection?.candidate?.id === next.candidate?.id &&
+        Math.round((lastPublishedDetection?.candidate?.confidence || 0) * 20) === Math.round((next.candidate?.confidence || 0) * 20)
       if (same) return
       lastPublishedDetection = next
       setDetection(next)
+    }
+
+    const publishCandidate = (status, handPresent, candidate) => {
+      publishDetection(status, { handPresent, mode: modeRef.current, candidate })
     }
 
     const handleResults = (results) => {
@@ -257,53 +310,71 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
         const filteredLandmarks = smoother.filter(landmarks, now)
         if (!filteredLandmarks) {
           const gateState = stabilityGate.lowConfidence()
-          publishDetection(gateState.status, { handPresent: true, matchQuality: 'low' })
+          publishCandidate(gateState.status, true, null)
         } else {
           drawLandmarks(canvasRef.current, video, filteredLandmarks, mirrorRef.current)
-          const staticMatch = classifyHandPose(filteredLandmarks)
-          const shadowFeatures = LANDMARK_KNN_CONFIG.shadowMode && LANDMARK_KNN_MODEL.ready
-            ? extractLandmarkFeatures(filteredLandmarks)
-            : null
-          const shadowMatch = shadowFeatures
-            ? classifyLandmarkKnn(shadowFeatures, LANDMARK_KNN_MODEL, LANDMARK_KNN_CONFIG)
-            : null
-          const shadowClassId = shadowMatch?.classId || null
 
-          if (staticMatch?.matchQuality === 'low') {
-            const gateState = stabilityGate.lowConfidence()
-            publishDetection(gateState.status, { handPresent: true, matchQuality: 'low', shadowClassId })
-          } else if (staticMatch) {
-            const gateState = stabilityGate.observe(staticMatch.gesture.id, now)
-            if (gateState.accepted) {
-              onRecognizedRef.current?.({ ...staticMatch, matchQuality: 'clear' })
-            }
-            if (gateState.status === 'recognized') {
-              publishDetection('recognized', {
-                handPresent: true,
+          if (modeRef.current === 'signs') {
+            const staticMatch = classifyHandPose(filteredLandmarks)
+            if (staticMatch?.matchQuality === 'low') {
+              const gateState = stabilityGate.lowConfidence()
+              publishCandidate(gateState.status, true, {
+                kind: 'sign', id: `sign:${staticMatch.gesture.id}`, confidence: null,
+                gesture: staticMatch.gesture, phrase: staticMatch.phrase, quality: 'low',
+              })
+            } else if (staticMatch) {
+              const gateState = stabilityGate.observe(`sign:${staticMatch.gesture.id}`, now)
+              const candidate = {
+                kind: 'sign',
+                id: `sign:${staticMatch.gesture.id}`,
+                confidence: null,
                 gesture: staticMatch.gesture,
                 phrase: staticMatch.phrase,
-                matchQuality: 'clear',
-                shadowClassId,
-              })
+                quality: 'clear',
+              }
+              if (gateState.accepted) onRecognizedRef.current?.(candidate)
+              publishCandidate(gateState.status, true, candidate)
             } else {
-              publishDetection('recognizing', { handPresent: true, shadowClassId })
+              const gateState = stabilityGate.unknownPose()
+              publishCandidate(gateState.status, true, null)
             }
           } else {
-            const gateState = stabilityGate.unknownPose()
-            publishDetection(gateState.status, { handPresent: true, shadowClassId })
+            const letterMatch = classifyAslLetter(filteredLandmarks, modelRef.current)
+            if (!letterMatch || !letterMatch.clear) {
+              const gateState = stabilityGate.lowConfidence()
+              publishCandidate(gateState.status, true, letterMatch ? {
+                kind: 'letter',
+                id: `letter:${letterMatch.letter}`,
+                letter: letterMatch.letter,
+                confidence: letterMatch.confidence,
+                alternatives: letterMatch.alternatives,
+                info: letterMatch.info,
+                quality: 'low',
+              } : null)
+            } else {
+              const candidate = {
+                kind: 'letter',
+                id: `letter:${letterMatch.letter}`,
+                letter: letterMatch.letter,
+                confidence: letterMatch.confidence,
+                alternatives: letterMatch.alternatives,
+                info: letterMatch.info,
+                quality: 'clear',
+              }
+              const gateState = stabilityGate.observe(candidate.id, now)
+              if (gateState.accepted) onRecognizedRef.current?.(candidate)
+              publishCandidate(gateState.status, true, candidate)
+            }
           }
         }
       } else if (landmarks) {
-        // A malformed/partial landmark set is ambiguous, never a default fist.
         smoother.reset()
         const gateState = stabilityGate.lowConfidence()
-        publishDetection(gateState.status, { handPresent: true, matchQuality: 'low' })
+        publishCandidate(gateState.status, true, null)
       } else {
         clearCanvas(canvasRef.current)
         const gateState = stabilityGate.missingHand()
-        if (gateState.status === 'looking') {
-          publishDetection('looking', { handPresent: false })
-        }
+        if (gateState.status === 'looking') publishCandidate('looking', false, null)
         if (stabilityGate.absentFrames > RECOGNITION_STABILITY_CONFIG.toleratedMissingFrames) smoother.reset()
       }
 
@@ -396,5 +467,5 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
     }
   }, [enabled, canvasRef])
 
-  return { detection, fps, loading, error }
+  return { detection, fps, loading, error, modelStatus }
 }
