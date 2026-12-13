@@ -2,6 +2,15 @@
 
 Meaningful product and engineering changes are recorded here. Dates use the project’s working date. Entries are reverse-chronological.
 
+## 2026-12-13 — Continuous sentence decoding + gesture vocabulary
+
+- Added a **Sentence** mode that decodes a continuous signing stream: letters and whole-hand signs accumulate into a live sentence, a short hand pause ends a word (~0.65 s) and a longer pause ends the sentence (~2 s), reported through a new `onBreak` segmentation signal.
+- Added a dictionary decoder (`src/data/sentenceDecoder.js`) with edit-distance suggestions and conservative autocorrection (e.g. `HELO` → `HELLO`), plus sentence formatting; the finished sentence is displayed and spoken.
+- Expanded gesture recognition from 5 to **12 whole-hand signs** (Hello, Yes, No, Okay, Call me, I love you, Rock on, Three, Peace, Point, Fist, Four) via a finger-extension pattern matcher (`src/data/signLibrary.js`, `src/data/wordSigns.js`); signs that overlap a letter are excluded from sentence decoding so words and letters never clash.
+- Added `useSignSentence` state, a `SentenceDecoderPanel` with word/sentence controls and suggestion chips, and made **Sentences** the default Recognition mode.
+- Rebuilt `useHandTracking` around three vocabularies (sentences / letters / signs) and migrated whole-hand detection to the new classifier.
+- Added 22 tests (54 total) for gesture classification, pattern/orientation matching, edit distance, suggestions, autocorrection and sentence formatting.
+
 ## 2026-12-13 — Trained ASL fingerspelling model + recognition rebuild
 
 - Replaced the five-rule-only recogniser with a **trained ASL fingerspelling model**: an MLP (42 → 384 → 256 → 26) trained on ~40,900 public MediaPipe landmark frames from three MIT-licensed datasets, reaching **95.6% held-out accuracy** (macro F1 95.8%).

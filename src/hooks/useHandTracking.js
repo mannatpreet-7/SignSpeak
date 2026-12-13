@@ -5,6 +5,7 @@ import { LANDMARK_SMOOTHER_CONFIG, OneEuroLandmarkSmoother } from '../data/landm
 import { RECOGNITION_STABILITY_CONFIG, RecognitionStabilityGate } from '../data/recognitionStability.js'
 import { loadAslModel, predictAslLetters } from '../data/aslModel.js'
 import { ASL_ALPHABET_BY_LETTER } from '../data/aslAlphabet.js'
+import { classifyWordSign } from '../data/wordSigns.js'
 
 const MP_PATH = '/mediapipe/'
 const REQUIRED_MP_ASSETS = [
@@ -37,6 +38,12 @@ const GESTURE_TEXT = {
 export const LETTER_MIN_CONFIDENCE = 0.55
 /** Minimum gap between the best and second-best letter before it counts as clear. */
 export const LETTER_MIN_MARGIN = 0.12
+
+/** Pause thresholds used to segment a continuously signed stream into words/sentences. */
+export const SEGMENTATION = Object.freeze({
+  wordPauseMs: 650,
+  sentencePauseMs: 2000,
+})
 
 let handsLibraryPromise
 
@@ -84,7 +91,7 @@ async function verifyLocalAssets() {
 const ANGLE_THRESHOLD_DEGREES = 145
 const MIN_CLEAR_ANGLE_MARGIN_DEGREES = 10
 
-/** Geometric rules for the small set of illustrative whole-hand signs. */
+/** Legacy geometric rules for the five illustrative whole-hand poses (kept for tests). */
 export function classifyHandPose(landmarks) {
   if (!isValidHandLandmarks(landmarks)) return null
   const fingerAngles = [
@@ -152,6 +159,19 @@ export function classifyAslLetter(landmarks, model) {
   }
 }
 
+/** Build a candidate object for a whole-hand sign. */
+function signCandidate(sign, quality, letterOverlap = false) {
+  return {
+    kind: 'sign',
+    id: `sign:${sign.id}`,
+    confidence: null,
+    sign,
+    phrase: sign.word,
+    quality,
+    letterOverlap,
+  }
+}
+
 function clearCanvas(canvas) {
   if (!canvas) return
   const ctx = canvas.getContext('2d')
@@ -214,10 +234,15 @@ function drawLandmarks(canvas, video, landmarks, mirrored) {
 /**
  * Runs MediaPipe Hands locally, paints landmarks, and classifies the current
  * hand shape. `mode` selects the vocabulary:
- *   'letters' → trained ASL fingerspelling model (A–Z)
- *   'signs'   → geometric whole-hand signs (hello / yes / peace / point / fist)
+ *   'letters'   → trained ASL fingerspelling model (A–Z)
+ *   'signs'     → whole-hand phrase signs (hello / yes / peace / point / fist …)
+ *   'sentences' → continuous decoding: non-letter signs + letters, with pauses
+ *                 reported through `onBreak` to segment words and sentences.
  */
-export default function useHandTracking({ videoRef, canvasRef, stream, enabled, mirror, mode = 'letters', onRecognized }) {
+export default function useHandTracking({
+  videoRef, canvasRef, stream, enabled, mirror,
+  mode = 'letters', onRecognized, onBreak,
+}) {
   const [detection, setDetection] = useState(null)
   const [fps, setFps] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -227,12 +252,14 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
   const mirrorRef = useRef(mirror)
   const modeRef = useRef(mode)
   const onRecognizedRef = useRef(onRecognized)
+  const onBreakRef = useRef(onBreak)
   const modelRef = useRef(null)
 
   useEffect(() => { enabledRef.current = enabled }, [enabled])
   useEffect(() => { mirrorRef.current = mirror }, [mirror])
   useEffect(() => { modeRef.current = mode }, [mode])
   useEffect(() => { onRecognizedRef.current = onRecognized }, [onRecognized])
+  useEffect(() => { onBreakRef.current = onBreak }, [onBreak])
 
   useEffect(() => {
     let cancelled = false
@@ -271,6 +298,9 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
     let lastFrameTime = -1
     let frameCount = 0
     let fpsStart = performance.now()
+    let absentSince = 0
+    let wordBreakEmitted = false
+    let sentenceBreakEmitted = false
     const stabilityGate = new RecognitionStabilityGate()
     const smoother = new OneEuroLandmarkSmoother(LANDMARK_SMOOTHER_CONFIG)
     let lastPublishedDetection = null
@@ -278,6 +308,30 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
     setDetection(null)
     setFps(0)
     setLoading(true)
+
+    const resetAbsence = () => {
+      absentSince = 0
+      wordBreakEmitted = false
+      sentenceBreakEmitted = false
+    }
+    const noteAbsence = (now) => {
+      if (modeRef.current !== 'sentences') return
+      if (!absentSince) {
+        absentSince = now
+        wordBreakEmitted = false
+        sentenceBreakEmitted = false
+        return
+      }
+      const absentMs = now - absentSince
+      if (!wordBreakEmitted && absentMs >= SEGMENTATION.wordPauseMs) {
+        wordBreakEmitted = true
+        onBreakRef.current?.({ kind: 'word', at: now })
+      }
+      if (!sentenceBreakEmitted && absentMs >= SEGMENTATION.sentencePauseMs) {
+        sentenceBreakEmitted = true
+        onBreakRef.current?.({ kind: 'sentence', at: now })
+      }
+    }
 
     const publishDetection = (status, fields = {}) => {
       const next = { status, ...fields }
@@ -294,6 +348,50 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
       publishDetection(status, { handPresent, mode: modeRef.current, candidate })
     }
 
+    const handleLetter = (filteredLandmarks, now) => {
+      const letterMatch = classifyAslLetter(filteredLandmarks, modelRef.current)
+      if (!letterMatch || !letterMatch.clear) {
+        const gateState = stabilityGate.lowConfidence()
+        publishCandidate(gateState.status, true, letterMatch ? {
+          kind: 'letter',
+          id: `letter:${letterMatch.letter}`,
+          letter: letterMatch.letter,
+          confidence: letterMatch.confidence,
+          alternatives: letterMatch.alternatives,
+          info: letterMatch.info,
+          quality: 'low',
+        } : null)
+        return
+      }
+      const candidate = {
+        kind: 'letter',
+        id: `letter:${letterMatch.letter}`,
+        letter: letterMatch.letter,
+        confidence: letterMatch.confidence,
+        alternatives: letterMatch.alternatives,
+        info: letterMatch.info,
+        quality: 'clear',
+      }
+      const gateState = stabilityGate.observe(candidate.id, now)
+      if (gateState.accepted) onRecognizedRef.current?.(candidate)
+      publishCandidate(gateState.status, true, candidate)
+    }
+
+    const handleSign = (filteredLandmarks, now, { excludeLetterOverlap }) => {
+      const match = classifyWordSign(filteredLandmarks, { excludeLetterOverlap })
+      if (!match) return false
+      const candidate = signCandidate(match.sign, match.quality, match.sign.letterOverlap)
+      if (match.quality === 'low') {
+        const gateState = stabilityGate.lowConfidence()
+        publishCandidate(gateState.status, true, candidate)
+        return true
+      }
+      const gateState = stabilityGate.observe(candidate.id, now)
+      if (gateState.accepted) onRecognizedRef.current?.(candidate)
+      publishCandidate(gateState.status, true, candidate)
+      return true
+    }
+
     const handleResults = (results) => {
       if (disposed) return
       if (!firstResultReceived) {
@@ -307,64 +405,26 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
       const video = videoRef.current
       const landmarks = results.multiHandLandmarks?.[0]
       if (landmarks && isValidHandLandmarks(landmarks)) {
+        resetAbsence()
         const filteredLandmarks = smoother.filter(landmarks, now)
         if (!filteredLandmarks) {
           const gateState = stabilityGate.lowConfidence()
           publishCandidate(gateState.status, true, null)
         } else {
           drawLandmarks(canvasRef.current, video, filteredLandmarks, mirrorRef.current)
-
-          if (modeRef.current === 'signs') {
-            const staticMatch = classifyHandPose(filteredLandmarks)
-            if (staticMatch?.matchQuality === 'low') {
-              const gateState = stabilityGate.lowConfidence()
-              publishCandidate(gateState.status, true, {
-                kind: 'sign', id: `sign:${staticMatch.gesture.id}`, confidence: null,
-                gesture: staticMatch.gesture, phrase: staticMatch.phrase, quality: 'low',
-              })
-            } else if (staticMatch) {
-              const gateState = stabilityGate.observe(`sign:${staticMatch.gesture.id}`, now)
-              const candidate = {
-                kind: 'sign',
-                id: `sign:${staticMatch.gesture.id}`,
-                confidence: null,
-                gesture: staticMatch.gesture,
-                phrase: staticMatch.phrase,
-                quality: 'clear',
-              }
-              if (gateState.accepted) onRecognizedRef.current?.(candidate)
-              publishCandidate(gateState.status, true, candidate)
-            } else {
+          const currentMode = modeRef.current
+          if (currentMode === 'signs') {
+            if (!handleSign(filteredLandmarks, now, { excludeLetterOverlap: false })) {
               const gateState = stabilityGate.unknownPose()
               publishCandidate(gateState.status, true, null)
             }
-          } else {
-            const letterMatch = classifyAslLetter(filteredLandmarks, modelRef.current)
-            if (!letterMatch || !letterMatch.clear) {
-              const gateState = stabilityGate.lowConfidence()
-              publishCandidate(gateState.status, true, letterMatch ? {
-                kind: 'letter',
-                id: `letter:${letterMatch.letter}`,
-                letter: letterMatch.letter,
-                confidence: letterMatch.confidence,
-                alternatives: letterMatch.alternatives,
-                info: letterMatch.info,
-                quality: 'low',
-              } : null)
-            } else {
-              const candidate = {
-                kind: 'letter',
-                id: `letter:${letterMatch.letter}`,
-                letter: letterMatch.letter,
-                confidence: letterMatch.confidence,
-                alternatives: letterMatch.alternatives,
-                info: letterMatch.info,
-                quality: 'clear',
-              }
-              const gateState = stabilityGate.observe(candidate.id, now)
-              if (gateState.accepted) onRecognizedRef.current?.(candidate)
-              publishCandidate(gateState.status, true, candidate)
+          } else if (currentMode === 'sentences') {
+            // Prefer whole-hand signs that cannot be mistaken for a letter.
+            if (!handleSign(filteredLandmarks, now, { excludeLetterOverlap: true })) {
+              handleLetter(filteredLandmarks, now)
             }
+          } else {
+            handleLetter(filteredLandmarks, now)
           }
         }
       } else if (landmarks) {
@@ -373,6 +433,7 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
         publishCandidate(gateState.status, true, null)
       } else {
         clearCanvas(canvasRef.current)
+        noteAbsence(now)
         const gateState = stabilityGate.missingHand()
         if (gateState.status === 'looking') publishCandidate('looking', false, null)
         if (stabilityGate.absentFrames > RECOGNITION_STABILITY_CONFIG.toleratedMissingFrames) smoother.reset()
@@ -400,6 +461,7 @@ export default function useHandTracking({ videoRef, canvasRef, stream, enabled, 
       if (!enabledRef.current) {
         stabilityGate.pause()
         smoother.reset()
+        resetAbsence()
       }
       const video = videoRef.current
       if (

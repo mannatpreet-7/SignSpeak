@@ -39,14 +39,18 @@ export default function SignResultCard({ candidate, status, mode, speaking = fal
   }
 
   if (sign) {
-    const gesture = sign.gesture
+    const entry = sign.sign || sign.gesture || null
+    const art = entry?.gesture || null
+    const name = entry?.name || sign.phrase || 'Sign'
+    const description = entry?.description
+    const word = sign.phrase || entry?.word || ''
     return (
       <div className={`result card card-pad result--sign result--${status}`}>
         <div className="result__head">
           <div>
-            <span className="label">Sign result</span>
-            <h3 className="result__title">{gesture?.name || 'Sign'}</h3>
-            <p className="result__sub">{gesture?.aka}</p>
+            <span className="label">Gesture result</span>
+            <h3 className="result__title">{name}</h3>
+            <p className="result__sub">{entry?.aka || (sign.letterOverlap ? 'Also an ASL letter shape' : 'Whole-hand sign')}</p>
           </div>
           <span className={`result__badge ${status === 'recognized' ? 'is-live' : ''}`} aria-live="polite">
             {speaking ? 'Speaking' : status === 'recognized' ? 'Recognised' : 'Reading…'}
@@ -54,12 +58,14 @@ export default function SignResultCard({ candidate, status, mode, speaking = fal
         </div>
         <div className="result__body">
           <div className="result__art">
-            <HandCanvas gesture={gesture} size={132} showJoints={false} />
+            {art
+              ? <HandCanvas gesture={art} size={132} showJoints={false} />
+              : <span className="result__emoji" aria-hidden="true">{entry?.emoji || '🖐️'}</span>}
           </div>
           <div className="result__meta">
-            <span className="label">Phrase</span>
-            <p className="result__phrase" aria-live="polite">“{sign.phrase}”</p>
-            <p className="result__desc">{gesture?.description}</p>
+            <span className="label">Output</span>
+            <p className="result__phrase" aria-live="polite">“{word}”</p>
+            <p className="result__desc">{description}</p>
           </div>
         </div>
       </div>

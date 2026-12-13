@@ -30,10 +30,17 @@ export const FEATURES = [
     accent: 'mint',
   },
   {
+    id: 'sentences',
+    icon: 'message',
+    title: 'Sentence decoding',
+    body: 'Sign continuously and SignSpeak segments the stream: a short pause ends a word, a longer pause ends the sentence. A small dictionary corrects common fingerspelling slips, and the finished sentence is displayed and spoken aloud.',
+    accent: 'cyan',
+  },
+  {
     id: 'library',
     icon: 'grid',
     title: 'Letters and whole-hand signs',
-    body: 'Fingerspell letters A–Z, or switch to whole-hand phrase signs such as Hello, Yes, Peace, Point and Help. Both vocabularies are documented with a description of each shape.',
+    body: 'Fingerspell letters A–Z, or sign whole-hand words such as Yes, Okay, Call me and I love you. Both vocabularies are documented with a description of each shape.',
     accent: 'blue',
   },
   {
@@ -81,7 +88,7 @@ export const STEPS = [
   {
     n: '04',
     title: 'Communicate',
-    body: 'Letters spell words you can commit to a message, and accepted signs become phrases — both can be read aloud and shared in the conversation.',
+    body: 'Letters and signs are segmented into words and sentences, corrected against a small dictionary, then displayed and read aloud in the shared conversation.',
     icon: 'wave',
   },
 ]

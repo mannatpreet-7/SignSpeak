@@ -72,10 +72,10 @@ export default function About() {
               Technology that <span className="gradient-text">listens</span> before it speaks
             </h1>
             <p className="lead">
-              SignSpeak is an assistive communication project. It recognises the ASL manual alphabet
-              with a trained on-device model, turns letters into words you can speak aloud, and
-              describes each handshape in plain language — while keeping a transparent, local camera
-              pipeline and stating its limits.
+              SignSpeak is an assistive communication project. It recognises the ASL manual alphabet and a
+              set of whole-hand gestures with on-device models, decodes a continuous stream of signing into a
+              sentence, and reads it aloud — while keeping a transparent, local camera pipeline and stating
+              its limits.
             </p>
             <div className="about__herobuttons">
               <Link to="/recognition" className="btn btn-primary">

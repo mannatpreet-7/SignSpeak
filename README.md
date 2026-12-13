@@ -11,18 +11,21 @@ not a full sign-language translator or a substitute for an interpreter.
 
 ## Highlights
 
-- **Trained ASL fingerspelling model** — a small MLP (42 → 256 → 128 → 26) trained on
-  ~40,000 public MediaPipe landmark frames, scoring **~95% on a stratified hold-out**.
+- **Trained ASL fingerspelling model** — a small MLP (42 → 384 → 256 → 26) trained on
+  ~40,000 public MediaPipe landmark frames, scoring **~95.6% on a stratified hold-out**.
+- **Continuous sentence decoding** — sign a whole sentence: letters and whole-hand signs
+  stream into a live sentence, short pauses split words and longer pauses end sentences, a
+  dictionary corrects likely fingerspelling slips (e.g. `HELO` → `HELLO`), and the finished
+  sentence is displayed and **spoken aloud**.
 - **Runs entirely in your browser** — the network is exported to
-  `public/models/asl-fingerspelling.json` (~250 KB) and executed in JavaScript. No server,
-  no WASM runtime, no camera frames leaving your device.
-- **Descriptive results** — every recognised letter shows its confidence, runner-up guesses,
-  and a plain-language description of the handshape.
-- **Spell and speak** — letters build a word; Space commits it to a message; the browser
-  speech synthesizer reads letters, words and messages aloud.
-- **Whole-hand phrase signs** — switch vocabulary to geometric signs such as Hello, Yes,
-  Peace, Point and Help.
-- **Practice mode** — a random-letter challenge plus a full alphabet reference.
+  `public/models/asl-fingerspelling.json` (~320 KB, float16) and executed in JavaScript.
+  No server, no WASM runtime, no camera frames leaving your device.
+- **Descriptive results** — every recognised letter or sign shows its confidence, runner-up
+  guesses, and a plain-language description of the handshape.
+- **Gesture vocabulary** — 12 whole-hand signs (Hello, Yes, No, Okay, Call me, I love you,
+  Rock on, Three, Peace, Point, Fist, Four) matched from finger-extension patterns.
+- **Spell, speak, practise** — a word/sentence builder, letter-by-letter speech, and a
+  random-letter practice challenge.
 - **Optional FastAPI backend** — the same trained model served over HTTP for other clients.
 - **No paid APIs.** Only React, Vite, React Router, local MediaPipe assets and Web Speech.
 
@@ -55,15 +58,19 @@ Landmarks are made invariant to position, distance and in-plane rotation before 
 (`src/data/aslLandmarks.js`, mirrored in `ml/train.py`). A temporal gate confirms a shape
 before it is committed, so a recognised letter is not repeated while you hold it.
 
+In **Sentences** mode the confirmed tokens are segmented over time: a ~0.65 s hand pause ends
+a word and a ~2 s pause ends the sentence, which is then de-duplicated, dictionary-corrected,
+displayed and spoken (`src/data/sentenceDecoder.js`, `src/hooks/useSignSentence.js`).
+
 ## The trained model
 
 | | |
 | --- | --- |
 | Task | Static ASL manual alphabet (26 classes) |
 | Input | 21 MediaPipe hand landmarks → 42 normalised features |
-| Architecture | MLP, 256 + 128 ReLU hidden units, softmax |
+| Architecture | MLP, 384 + 256 ReLU hidden units, softmax |
 | Training data | ~40,900 frames from three MIT-licensed datasets |
-| Held-out accuracy | ≈95% (see `ml/artifacts/metrics.json`) |
+| Held-out accuracy | ≈95.6% (see `ml/artifacts/metrics.json`) |
 | Inference | In-browser (`src/data/aslModel.js`); optional `/predict` API |
 
 Train and export it yourself:
@@ -96,10 +103,15 @@ src/
   data/aslModel.js        In-browser MLP inference from the exported weights
   data/aslLandmarks.js    Landmark normalisation (matches ml/train.py)
   data/aslAlphabet.js     Descriptions of the 26 ASL letter handshapes
-  hooks/useHandTracking.js MediaPipe + ML/geometry classification + stability gate
-  pages/Recognition.jsx   Live recognition: spell, speak, practise
-  components/SignResultCard.jsx  Descriptive result card
-  components/TextBuilder.jsx     Word and sentence builder
+  data/signLibrary.js     Whole-hand gesture vocabulary + pattern matcher
+  data/wordSigns.js       Finger-extension gesture classifier
+  data/sentenceDecoder.js Dictionary correction + sentence formatting
+  hooks/useHandTracking.js MediaPipe + ML/gesture classification + segmentation
+  hooks/useSignSentence.js Continuous sentence decoding state
+  pages/Recognition.jsx   Sentences / Finger-spelling / Common signs modes
+  components/SignResultCard.jsx     Descriptive result card
+  components/SentenceDecoderPanel.jsx Live decoded sentence + controls
+  components/TextBuilder.jsx        Word and sentence builder
 ml/                       Training pipeline, model card, metrics, parity fixtures
 backend/                  Optional FastAPI service
 public/mediapipe/         Local MediaPipe Hands assets
@@ -122,7 +134,11 @@ does not store raw audio.
   are motion letters and are labelled as such.
 - Letters that differ mainly in hand **depth** (M / N / S / T) are the hardest for the
   current x/y-only model.
-- It is **ASL fingerspelling** plus a small set of illustrative phrase signs — not a
+- Continuous sentences rely on **pauses** to separate words and sentences; there is no
+  inter-letter motion segmentation, so signing must be deliberate.
+- Dictionary correction is a heuristic over a small word list; it can leave a rare but
+  correct spelling unchanged, or (rarely) suggest the wrong word.
+- It is **ASL fingerspelling** plus a small set of whole-hand signs — not a
   complete Indian Sign Language or ASL translator.
 - Accuracy depends on lighting, framing, camera quality and hand visibility. Reported
   accuracy is on a held-out split of the training datasets, not a device-wide benchmark.

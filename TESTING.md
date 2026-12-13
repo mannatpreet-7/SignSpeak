@@ -2,8 +2,10 @@
 
 ## Automated checks
 
-- [x] `npm test` — 32 dependency-free Node tests pass:
+- [x] `npm test` — 54 dependency-free Node tests pass:
   - the five geometric whole-hand pose rules and unknown/partial rejection,
+  - the **gesture vocabulary**: 12 whole-hand signs from finger-extension patterns, orientation (thumbs up/down), OK-ring detection, and the letter-overlap filter used by sentence decoding,
+  - the **sentence decoder**: edit distance, ranked suggestions, conservative autocorrection, ambiguity handling and sentence formatting,
   - dynamic recording validation and the personal (leave-one-out) matcher,
   - stability-gate timing/rearm behaviour and One Euro landmark smoothing,
   - the **trained ASL model**: valid export, translation/scale/rotation invariance of the landmark normaliser, and a forward-pass parity check proving the JavaScript inference reproduces scikit-learn to within 2e-2.
@@ -26,9 +28,11 @@ The automated tests check logic and numerics. They are **not** evidence of real-
 
 - [ ] Test a physical webcam in each target browser over localhost/HTTPS; deny then grant permission.
 - [ ] Verify camera-off, no-camera, busy-camera, tracker-loading, hand-disappeared, pause/resume, stop, and route-away cleanup behaviour.
+- [ ] In **Sentences** mode, fingerspell a short sentence (e.g. `MY NAME` …), confirm letters add to the live word, a brief hand drop inserts a space, and a longer pause ends and speaks the sentence.
+- [ ] Confirm dictionary correction fixes an obvious slip (spell `HELO`, drop the hand, see `HELLO`) and that suggestion chips insert the chosen word.
 - [ ] In **Finger-spelling** mode, spell several words (e.g. `HELLO`, `SIGN`, `WATER`) and confirm letters commit once, words build, Space commits, and speech reads letters/words.
 - [ ] Try every letter in both hands and at several distances/rotations; note which letters are confused (M/N/S/T are the hardest for the x/y model).
-- [ ] In **Common signs** mode, verify Hello, Yes, Peace, Point and Help commit their phrases and are not added twice while held.
+- [ ] In **Common signs** mode, verify each of the 12 signs (Hello, Yes, No, Okay, Call me, I love you, Rock on, Three, Peace, Point, Fist, Four) commits its word and is not added twice while held.
 - [ ] Confirm the practice challenge recognises the requested letter and that unclear poses are withheld.
 - [ ] Record FPS/latency only as observed device-specific measurements; do not present them as general performance.
 

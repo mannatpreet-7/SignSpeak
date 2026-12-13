@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Viewport from '../components/Viewport.jsx'
 import SignResultCard from '../components/SignResultCard.jsx'
 import TextBuilder from '../components/TextBuilder.jsx'
+import SentenceDecoderPanel from '../components/SentenceDecoderPanel.jsx'
 import TranscriptPanel from '../components/TranscriptPanel.jsx'
 import VoiceAgentPanel from '../components/VoiceAgentPanel.jsx'
 import QuickPhrases from '../components/QuickPhrases.jsx'
@@ -11,8 +12,10 @@ import Icon from '../components/Icon.jsx'
 import useMediaStream from '../hooks/useMediaStream.js'
 import useHandTracking from '../hooks/useHandTracking.js'
 import useSpeechSynthesis from '../hooks/useSpeechSynthesis.js'
+import useSignSentence from '../hooks/useSignSentence.js'
 import { GESTURES } from '../data/gestures.js'
 import { ASL_ALPHABET } from '../data/aslAlphabet.js'
+import { SIGN_LIBRARY } from '../data/signLibrary.js'
 import { useConversation } from '../context/ConversationContext.jsx'
 import './Recognition.css'
 
@@ -20,18 +23,19 @@ const SIGN_IDS = ['hello', 'yes', 'peace', 'point', 'fist']
 const SIGN_GESTURES = GESTURES.filter((gesture) => SIGN_IDS.includes(gesture.id))
 
 const MODES = [
+  { id: 'sentences', label: 'Sentences', hint: 'Sign and decode a sentence', icon: 'message' },
   { id: 'letters', label: 'Finger-spelling', hint: 'ASL letters A–Z', icon: 'spark' },
-  { id: 'signs', label: 'Common signs', hint: 'Whole-hand phrases', icon: 'hand' },
+  { id: 'signs', label: 'Common signs', hint: 'Whole-hand words', icon: 'hand' },
 ]
 
 export default function Recognition() {
-  const [mode, setMode] = useState('letters')
+  const [mode, setMode] = useState('sentences')
   const [running, setRunning] = useState(false)
   const [paused, setPaused] = useState(false)
   const [mirror, setMirror] = useState(true)
   const [voiceEnabled, setVoiceEnabled] = useState(true)
   const [word, setWord] = useState('')
-  const [sentence, setSentence] = useState('')
+  const [sentenceText, setSentenceText] = useState('')
   const [entries, setEntries] = useState([])
   const [targetLetter, setTargetLetter] = useState(null)
   const [targetHits, setTargetHits] = useState(0)
@@ -52,28 +56,18 @@ export default function Recognition() {
   const startNextSpeechRef = useRef(null)
   const voiceEnabledRef = useRef(voiceEnabled)
   const targetLetterRef = useRef(null)
+  const modeRef = useRef(mode)
 
   const { stream, error: cameraError, start, stop } = useMediaStream()
   const { speak, cancel, supported, voices, speaking, error: speechError } = useSpeechSynthesis()
   const { addMessage } = useConversation()
 
   useEffect(() => { voiceEnabledRef.current = voiceEnabled }, [voiceEnabled])
+  useEffect(() => { modeRef.current = mode }, [mode])
+  useEffect(() => { targetLetterRef.current = targetLetter }, [targetLetter])
   useEffect(() => {
     speechSettingsRef.current = { rate: speechRate, volume: speechVolume, voiceURI }
   }, [speechRate, speechVolume, voiceURI])
-
-  const addEntry = useCallback((text, candidate) => {
-    const entry = {
-      id: `e${++entryCounter.current}`,
-      at: Date.now(),
-      text,
-      gesture: candidate?.gesture || null,
-      kind: candidate?.kind || 'manual',
-      confidence: candidate?.confidence ?? null,
-    }
-    setEntries((previous) => [entry, ...previous].slice(0, 40))
-    return entry
-  }, [])
 
   // ---------------------------------------------------------------- speech
   const startNextSpeech = useCallback(() => {
@@ -130,32 +124,66 @@ export default function Recognition() {
     cancel()
   }, [cancel])
 
-  // ---------------------------------------------------------------- actions
+  // ---------------------------------------------------------------- sentence decoding
+  const handleSentenceCommitted = useCallback((sentence) => {
+    addMessage({ text: sentence.text, sender: 'you', source: 'gesture' })
+    if (voiceEnabledRef.current) enqueueSpeech(sentence.text, `sentence-${sentence.id}`)
+  }, [addMessage, enqueueSpeech])
+
+  const decoder = useSignSentence({ onSentenceCommitted: handleSentenceCommitted })
+
+  // ---------------------------------------------------------------- recognized sign dispatch
+  const addEntry = useCallback((text, candidate) => {
+    const entry = {
+      id: `e${++entryCounter.current}`,
+      at: Date.now(),
+      text,
+      gesture: candidate?.gesture || null,
+      kind: candidate?.kind || 'manual',
+      confidence: candidate?.confidence ?? null,
+    }
+    setEntries((previous) => [entry, ...previous].slice(0, 40))
+    return entry
+  }, [])
+
   const commitText = useCallback((text, candidate) => {
     const clean = String(text || '').trim()
     if (!clean) return
-    setSentence((previous) => (previous ? `${previous} ${clean}` : clean))
+    setSentenceText((previous) => (previous ? `${previous} ${clean}` : clean))
     addEntry(clean, candidate)
     addMessage({ text: clean, sender: 'you', source: 'gesture' })
   }, [addEntry, addMessage])
 
   const handleRecognized = useCallback((candidate) => {
+    if (modeRef.current === 'sentences') {
+      if (candidate.kind === 'letter') {
+        decoder.addLetter(candidate.letter)
+        if (targetLetterRef.current && candidate.letter === targetLetterRef.current) {
+          setTargetHits((hits) => hits + 1)
+          setTargetLetter(null)
+        }
+      } else if (candidate.kind === 'sign' && candidate.sign) {
+        decoder.addSignWord(candidate.sign)
+      }
+      return
+    }
     if (candidate.kind === 'letter') {
       setWord((previous) => (previous + candidate.letter).slice(0, 80))
       if (targetLetterRef.current && candidate.letter === targetLetterRef.current) {
         setTargetHits((hits) => hits + 1)
         setTargetLetter(null)
       }
-      if (voiceEnabledRef.current) {
-        enqueueSpeech(candidate.letter, `letter-${Date.now()}-${entryCounter.current}`)
-      }
+      if (voiceEnabledRef.current) enqueueSpeech(candidate.letter, `letter-${Date.now()}-${entryCounter.current}`)
     } else if (candidate.kind === 'sign') {
       commitText(candidate.phrase, candidate)
       if (voiceEnabledRef.current) enqueueSpeech(candidate.phrase, `sign-${Date.now()}`)
     }
-  }, [commitText, enqueueSpeech])
+  }, [commitText, decoder, enqueueSpeech])
 
-  useEffect(() => { targetLetterRef.current = targetLetter }, [targetLetter])
+  const handleBreak = useCallback(({ kind }) => {
+    if (kind === 'word') decoder.commitWord()
+    else if (kind === 'sentence') decoder.finishSentence({ speak: voiceEnabledRef.current })
+  }, [decoder])
 
   const { detection, fps, loading: trackingLoading, error: trackingError, modelStatus } = useHandTracking({
     videoRef,
@@ -165,6 +193,7 @@ export default function Recognition() {
     mirror,
     mode,
     onRecognized: handleRecognized,
+    onBreak: handleBreak,
   })
 
   const handleStart = useCallback(async () => {
@@ -189,6 +218,7 @@ export default function Recognition() {
 
   useEffect(() => { if (!stream) setRunning(false) }, [stream])
 
+  // ---------------------------------------------------------------- manual actions
   const handleSpace = useCallback(() => {
     const value = word.trim()
     if (!value) return
@@ -200,10 +230,11 @@ export default function Recognition() {
   const handleClearWord = useCallback(() => setWord(''), [])
   const clearAll = useCallback(() => {
     setWord('')
-    setSentence('')
+    setSentenceText('')
     setEntries([])
+    decoder.clearAll()
     cancelVoiceQueue()
-  }, [cancelVoiceQueue])
+  }, [cancelVoiceQueue, decoder])
 
   const handleQuickPhrase = useCallback((phrase) => {
     commitText(phrase, { kind: 'quick' })
@@ -231,10 +262,16 @@ export default function Recognition() {
 
   const status = !running ? 'camera-off' : paused ? 'paused' : trackingLoading ? 'loading' : detection?.status || 'looking'
 
+  const transcript = useMemo(() => (
+    mode === 'sentences'
+      ? decoder.sentences.map((sentence) => ({ id: sentence.id, at: sentence.at, text: sentence.text, kind: 'sentence' }))
+      : entries
+  ), [mode, decoder.sentences, entries])
+
   const stats = useMemo(() => [
     { icon: 'bolt', label: 'Processing', value: paused ? 'Paused' : running ? 'On-device' : 'Idle' },
     { icon: 'cpu', label: 'Hand tracker', value: trackingLoading ? 'Loading…' : running ? 'MediaPipe Hands' : 'Ready' },
-    { icon: 'spark', label: 'Model', value: mode === 'letters' ? 'ASL · 96% held-out' : 'Geometry rules' },
+    { icon: 'spark', label: 'Model', value: mode === 'signs' ? 'Gesture rules' : 'ASL · 95.6% held-out' },
     { icon: 'wave', label: 'Voice agent', value: supported ? (voiceEnabled ? 'On' : 'Off') : 'Unavailable' },
   ], [paused, running, trackingLoading, supported, voiceEnabled, mode])
 
@@ -248,11 +285,11 @@ export default function Recognition() {
               Live Sign Recognition
             </span>
             <h1 className="rec__title">
-              Turn your hands into <span className="gradient-text">written and spoken words</span>
+              Sign a sentence, <span className="gradient-text">hear it spoken</span>
             </h1>
             <p className="lead rec__lead">
-              Sign letters from the ASL manual alphabet and SignSpeak reads the 21 landmarks of your hand
-              with an on-device model, describes each letter, and spells out words you can speak aloud.
+              Fingerspell or sign whole-hand words. SignSpeak reads your hand in the browser, decodes the
+              stream into a sentence, and can read it back aloud.
             </p>
           </div>
           <div className="rec__header-actions">
@@ -276,7 +313,7 @@ export default function Recognition() {
           </div>
         </header>
 
-        <div className="rec__modes" role="tablist" aria-label="Recognition vocabulary">
+        <div className="rec__modes" role="tablist" aria-label="Recognition mode">
           {MODES.map((option) => (
             <button
               key={option.id}
@@ -294,14 +331,13 @@ export default function Recognition() {
 
         <Notice>
           <p>
-            <strong>On-device recognition.</strong> Fingerspelling runs a small neural network trained on
-            {' '}<strong>26 ASL letters</strong> (95.6% held-out accuracy) entirely in this browser;
-            camera frames never leave your device. Whole-hand phrases use geometric rules. Both are a learning
-            aid, not a certified interpreter.
+            <strong>On-device recognition.</strong> A neural network trained on 26 ASL letters (95.6% held-out
+            accuracy) and geometric gesture rules run entirely in this browser; camera frames never leave your
+            device. This is a learning aid, not a certified interpreter.
           </p>
         </Notice>
         <p className="rec__conversation-link">
-          Words and phrases you commit also appear in your session conversation. <Link to="/conversation">Open Conversation</Link>
+          Decoded sentences and signs also appear in your session conversation. <Link to="/conversation">Open Conversation</Link>
         </p>
 
         {error && (
@@ -309,7 +345,7 @@ export default function Recognition() {
             <p>{error}</p>
           </Notice>
         )}
-        {mode === 'letters' && modelStatus === 'error' && !trackingError && (
+        {mode !== 'signs' && modelStatus === 'error' && !trackingError && (
           <Notice tone="warn" icon="cpu">
             <p>The ASL fingerspelling model could not be loaded, so letter recognition is unavailable. You can still use Common signs. Run the ML export described in ml/README.md if the file is missing.</p>
           </Notice>
@@ -344,62 +380,82 @@ export default function Recognition() {
               ))}
             </div>
 
-            {mode === 'letters' ? (
-              <TextBuilder
-                word={word}
-                sentence={sentence}
-                onSpace={handleSpace}
-                onBackspace={handleBackspace}
-                onClearWord={handleClearWord}
-                onClearAll={clearAll}
-                onSpeakWord={() => enqueueSpeech(word, `word-${Date.now()}`)}
-                onSpeakSentence={() => enqueueSpeech(sentence, `sentence-${Date.now()}`)}
-                speakingWord={speaking && speakingPhrase === word && Boolean(word)}
-                speakingSentence={speaking && speakingPhrase === sentence && Boolean(sentence)}
+            {mode === 'sentences' && (
+              <SentenceDecoderPanel
+                words={decoder.words}
+                letters={decoder.letters}
+                sentenceText={decoder.sentenceText}
+                suggestions={decoder.suggestions}
+                autocorrect={decoder.autocorrect}
+                onSpace={decoder.commitWord}
+                onBackspace={decoder.backspace}
+                onFinish={() => decoder.finishSentence({ speak: voiceEnabled })}
+                onClear={decoder.clearAll}
+                onApplySuggestion={(suggestion) => decoder.applySuggestion(suggestion)}
+                onToggleAutocorrect={() => decoder.setAutocorrect((value) => !value)}
+                onSpeak={() => enqueueSpeech(decoder.sentenceText, `sentence-speak-${Date.now()}`)}
+                speaking={speaking && speakingPhrase === decoder.sentenceText && Boolean(decoder.sentenceText)}
                 voiceAvailable={supported}
               />
-            ) : (
-              <section className="rec__sentence card card-pad">
-                <div className="rec__sentence-head">
-                  <div><span className="label">Message</span><h3>Phrases from your hand</h3></div>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={clearAll} disabled={!sentence && !word}>
-                    <Icon name="close" size={14} /> Clear
-                  </button>
-                </div>
-                <p className={`rec__sentence-text ${sentence ? 'has-text' : ''}`} aria-live="polite">
-                  {sentence || 'Recognised phrases build up here.'}
-                </p>
-                <div className="rec__sentence-actions">
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => enqueueSpeech(sentence, `sentence-${Date.now()}`)} disabled={!supported || !sentence}>
-                    <Icon name="sound" size={14} /> Speak message
-                  </button>
-                </div>
-              </section>
             )}
 
             {mode === 'letters' && (
-              <section className="rec__practice card card-pad" aria-label="Practice challenge">
-                <div className="rec__practice-head">
-                  <div>
-                    <span className="label">Practice challenge</span>
-                    <h3>{targetLetter ? `Fingerspell the letter ${targetLetter}` : 'Try a random letter'}</h3>
+              <>
+                <TextBuilder
+                  word={word}
+                  sentence={sentenceText}
+                  onSpace={handleSpace}
+                  onBackspace={handleBackspace}
+                  onClearWord={handleClearWord}
+                  onClearAll={clearAll}
+                  onSpeakWord={() => enqueueSpeech(word, `word-${Date.now()}`)}
+                  onSpeakSentence={() => enqueueSpeech(sentenceText, `sentence-${Date.now()}`)}
+                  speakingWord={speaking && speakingPhrase === word && Boolean(word)}
+                  speakingSentence={speaking && speakingPhrase === sentenceText && Boolean(sentenceText)}
+                  voiceAvailable={supported}
+                />
+                <section className="rec__practice card card-pad" aria-label="Practice challenge">
+                  <div className="rec__practice-head">
+                    <div>
+                      <span className="label">Practice challenge</span>
+                      <h3>{targetLetter ? `Fingerspell the letter ${targetLetter}` : 'Try a random letter'}</h3>
+                    </div>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={pickTarget}>
+                      <Icon name="spark" size={14} /> {targetLetter ? 'Skip' : 'Pick a letter'}
+                    </button>
                   </div>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={pickTarget}>
-                    <Icon name="spark" size={14} /> {targetLetter ? 'Skip' : 'Pick a letter'}
+                  {targetLetter ? (
+                    <div className="rec__practice-body">
+                      <div className={`rec__practice-letter ${candidate?.letter === targetLetter ? 'is-hit' : ''}`}>{targetLetter}</div>
+                      <p>{candidate?.letter === targetLetter
+                        ? 'Nice — that is the one!'
+                        : candidate?.letter
+                          ? `The model currently reads ${candidate.letter}. Adjust until it reads ${targetLetter}.`
+                          : 'Shape the letter and hold it in the frame.'}</p>
+                    </div>
+                  ) : (
+                    <p className="rec__practice-body-text">{targetHits > 0 ? `You have matched ${targetHits} challenge letter${targetHits === 1 ? '' : 's'}. ` : ''}Pick a letter to practise recognising it yourself.</p>
+                  )}
+                </section>
+              </>
+            )}
+
+            {mode === 'signs' && (
+              <section className="rec__sentence card card-pad">
+                <div className="rec__sentence-head">
+                  <div><span className="label">Message</span><h3>Words from your hand</h3></div>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={clearAll} disabled={!sentenceText && !word}>
+                    <Icon name="close" size={14} /> Clear
                   </button>
                 </div>
-                {targetLetter ? (
-                  <div className="rec__practice-body">
-                    <div className={`rec__practice-letter ${candidate?.letter === targetLetter ? 'is-hit' : ''}`}>{targetLetter}</div>
-                    <p>{candidate?.letter === targetLetter
-                      ? 'Nice — that is the one!'
-                      : candidate?.letter
-                        ? `The model currently reads ${candidate.letter}. Adjust until it reads ${targetLetter}.`
-                        : 'Shape the letter and hold it in the frame.'}</p>
-                  </div>
-                ) : (
-                  <p className="rec__practice-body-text">{targetHits > 0 ? `You have matched ${targetHits} challenge letter${targetHits === 1 ? '' : 's'}. ` : ''}Pick a letter to practise recognising it yourself.</p>
-                )}
+                <p className={`rec__sentence-text ${sentenceText ? 'has-text' : ''}`} aria-live="polite">
+                  {sentenceText || 'Recognised signs build up here.'}
+                </p>
+                <div className="rec__sentence-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => enqueueSpeech(sentenceText, `sentence-${Date.now()}`)} disabled={!supported || !sentenceText}>
+                    <Icon name="sound" size={14} /> Speak message
+                  </button>
+                </div>
               </section>
             )}
           </div>
@@ -421,11 +477,14 @@ export default function Recognition() {
               onVolumeChange={setSpeechVolume}
               rate={speechRate}
               onRateChange={setSpeechRate}
-              lastPhrase={candidate?.letter || candidate?.phrase || ''}
-              onReplay={handleSpaceReplay(candidate, enqueueSpeech)}
+              lastPhrase={currentToken}
+              onReplay={() => {
+                const text = candidate?.phrase || candidate?.letter
+                if (text) enqueueSpeech(text, `replay-${Date.now()}`)
+              }}
             />
             <TranscriptPanel
-              entries={entries}
+              entries={transcript}
               onSpeak={(entry) => enqueueSpeech(entry.text, `entry-${entry.id}`)}
               onClear={clearAll}
               speakingId={speakingId}
@@ -442,15 +501,26 @@ export default function Recognition() {
             <div>
               <span className="label">Reference</span>
               <h2 className="rec__librarytitle">
-                {mode === 'letters' ? 'The ASL manual alphabet' : 'Whole-hand signs you can use'}
+                {mode === 'signs' ? 'Gesture vocabulary' : 'The ASL manual alphabet'}
               </h2>
             </div>
             <span className="pill">
-              {mode === 'letters' ? `${ASL_ALPHABET.length} letters · trained model` : `${SIGN_GESTURES.length} signs · geometry rules`}
+              {mode === 'signs' ? `${SIGN_LIBRARY.length} gestures · geometry rules` : `${ASL_ALPHABET.length} letters · trained model`}
             </span>
           </div>
 
-          {mode === 'letters' ? (
+          {mode === 'signs' ? (
+            <div className="rec__alphabet">
+              {SIGN_LIBRARY.map((sign) => (
+                <article key={sign.id} className={`rec__alpha-card ${candidate?.sign?.id === sign.id || candidate?.gesture?.id === sign.id ? 'is-active' : ''}`}>
+                  <span className="rec__alpha-emoji" aria-hidden="true">{sign.emoji}</span>
+                  <span className="rec__alpha-letter">{sign.name}</span>
+                  <p>{sign.description}</p>
+                  <span className="rec__alpha-word">“{sign.word}”</span>
+                </article>
+              ))}
+            </div>
+          ) : (
             <div className="rec__alphabet">
               {ASL_ALPHABET.map((item) => (
                 <article key={item.letter} className={`rec__alpha-card ${candidate?.letter === item.letter ? 'is-active' : ''}`}>
@@ -460,25 +530,9 @@ export default function Recognition() {
                 </article>
               ))}
             </div>
-          ) : (
-            <div className="scroll-x rec__liblist">
-              {SIGN_GESTURES.map((gesture) => (
-                <article key={gesture.id} className="rec__libcard">
-                  <span className="rec__libemoji">{gesture.emoji}</span>
-                  <div><strong>{gesture.name}</strong><span>{gesture.aka}</span></div>
-                </article>
-              ))}
-            </div>
           )}
         </section>
       </div>
     </div>
   )
-}
-
-function handleSpaceReplay(candidate, enqueueSpeech) {
-  return () => {
-    const text = candidate?.phrase || candidate?.letter
-    if (text) enqueueSpeech(text, `replay-${Date.now()}`)
-  }
 }

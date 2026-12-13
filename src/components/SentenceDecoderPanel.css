@@ -1,0 +1,21 @@
+.decoder__top { display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap; }
+.decoder__auto { display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--text-dim);cursor:pointer; }
+.decoder__auto input { accent-color:var(--cyan); }
+
+.decoder__text { min-height:3.2em;margin:0 0 16px;padding:16px 18px;border-radius:var(--r-md);border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text-dim);font-family:var(--font-display);font-size:1.35rem;line-height:1.5;overflow-wrap:anywhere; }
+.decoder__text.has-text { color:var(--text-hi);border-color:color-mix(in srgb,var(--cyan) 30%,var(--line));background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--cyan) 10%,transparent),transparent 70%),rgba(255,255,255,.02); }
+.decoder__empty { color:var(--text-dim);font-family:var(--font-body);font-size:.9rem; }
+.decoder__word { white-space:pre-wrap; }
+.decoder__word.is-corrected { color:var(--mint);text-decoration:underline dotted;text-underline-offset:3px; }
+.decoder__pending { color:var(--cyan);border-bottom:2px solid var(--cyan);padding-bottom:1px; }
+
+.decoder__suggestions { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px; }
+.decoder__suggestions-label { font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim); }
+.decoder__chip { padding:5px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--blue) 34%,var(--line));background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--text-hi);font-size:.8rem;font-weight:650;cursor:pointer;font-family:var(--font-mono);letter-spacing:.04em; }
+.decoder__chip:hover { border-color:var(--cyan); }
+
+.decoder__controls { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px; }
+.decoder__hint { display:flex;align-items:center;gap:7px;margin:0;color:var(--text-dim);font-size:.75rem;line-height:1.5; }
+.decoder__hint .icon { flex:0 0 auto;color:var(--violet); }
+
+@media(max-width:560px) { .decoder__text { font-size:1.1rem; } }

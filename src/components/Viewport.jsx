@@ -28,7 +28,7 @@ export default function Viewport({
     if (playPromise?.catch) playPromise.catch(() => {})
   }, [stream, videoRef])
 
-  const letters = mode !== 'signs'
+  const letters = mode === 'letters' || mode === 'sentences'
   const status = !running
     ? 'Camera off'
     : paused
@@ -51,7 +51,9 @@ export default function Viewport({
       : detection?.status === 'recognized'
         ? 'Sign recognised'
         : detection?.status === 'hand-detected'
-          ? (letters ? 'Hand detected · shape a letter and hold' : 'Hand detected · try a whole-hand sign')
+          ? (mode === 'sentences'
+            ? 'Hand detected · sign letters or a word'
+            : letters ? 'Hand detected · shape a letter and hold' : 'Hand detected · try a whole-hand sign')
           : 'Place one hand in the frame'
 
   return (
