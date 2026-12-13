@@ -7,6 +7,9 @@ words you can speak aloud, and describes every recognised handshape in plain lan
 It is honest about what it is: a **fingerspelling and phrase-sign** tool that runs locally,
 not a full sign-language translator or a substitute for an interpreter.
 
+**Live demo:** https://mannatpreet-7.github.io/SignSpeak/ (camera requires HTTPS — Pages
+provides it).
+
 ---
 
 ## Highlights
@@ -143,6 +146,18 @@ does not store raw audio.
 - Accuracy depends on lighting, framing, camera quality and hand visibility. Reported
   accuracy is on a held-out split of the training datasets, not a device-wide benchmark.
 - Not independently accessibility-certified and not a substitute for a human interpreter.
+
+## Deployment
+
+The app is a static Vite build and deploys to **GitHub Pages** automatically via
+`.github/workflows/deploy-pages.yml` on every push to `main` (it installs, tests, builds,
+and publishes `dist`). Project Pages serve from `/<repo>/`, so the workflow builds with
+`BASE_PATH=/SignSpeak/`; MediaPipe and model URLs resolve against `import.meta.env.BASE_URL`.
+
+To enable it once: **Settings → Pages → Build and deployment → Source: GitHub Actions**
+(the workflow also attempts to enable Pages itself). Any other static host (Vercel, Netlify,
+Cloudflare Pages) works too — build with `npm run build` and publish `dist/`, using
+`BASE_PATH=/` for a root-domain site.
 
 ## License
 
