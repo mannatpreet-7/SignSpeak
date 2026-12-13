@@ -7,7 +7,11 @@ import { loadAslModel, predictAslLetters } from '../data/aslModel.js'
 import { ASL_ALPHABET_BY_LETTER } from '../data/aslAlphabet.js'
 import { classifyWordSign } from '../data/wordSigns.js'
 
-const MP_PATH = '/mediapipe/'
+// MediaPipe assets live in public/mediapipe and must be resolved against the
+// app's base path so they work both at "/" and on GitHub Pages ("/SignSpeak/").
+function mediaPipePath() {
+  return `${import.meta.env.BASE_URL}mediapipe/`
+}
 const REQUIRED_MP_ASSETS = [
   'hands.binarypb',
   'hands_solution_packed_assets.data',
@@ -59,7 +63,7 @@ function loadHandsLibrary() {
       reject(new Error('The local MediaPipe Hands script could not be loaded from /mediapipe/hands.js. Check that the app is being served from its project root.'))
     }
     script.dataset.mediapipeHands = 'true'
-    script.src = `${MP_PATH}hands.js`
+    script.src = `${mediaPipePath()}hands.js`
     script.async = true
     script.onload = () => (window.Hands ? resolve(window.Hands) : fail())
     script.onerror = fail
@@ -76,7 +80,7 @@ async function verifyLocalAssets() {
   const checks = await Promise.all(REQUIRED_MP_ASSETS.map(async (file) => {
     let response
     try {
-      response = await fetch(`${MP_PATH}${file}`, { method: 'HEAD', cache: 'no-store' })
+      response = await fetch(`${mediaPipePath()}${file}`, { method: 'HEAD', cache: 'no-store' })
     } catch {
       throw new Error(`Cannot reach local MediaPipe asset “${file}”. Check that /public/mediapipe/ is being served.`)
     }
@@ -486,7 +490,7 @@ export default function useHandTracking({
         await verifyLocalAssets()
         const Hands = await loadHandsLibrary()
         if (disposed) return
-        hands = new Hands({ locateFile: (file) => `${MP_PATH}${file}` })
+        hands = new Hands({ locateFile: (file) => `${mediaPipePath()}${file}` })
         hands.setOptions({
           maxNumHands: 1,
           modelComplexity: 0,

@@ -12,7 +12,7 @@ import { normaliseAslLandmarks } from './aslLandmarks.js'
  * are only as good as the training data — see ml/README.md for the model card.
  */
 
-const MODEL_URL = '/models/asl-fingerspelling.json'
+const MODEL_FILE = 'models/asl-fingerspelling.json'
 const ENCODING_F16 = 'base64-float16-little-endian'
 const ENCODING_F32 = 'base64-float32-little-endian'
 
@@ -66,10 +66,11 @@ export function parseModel(raw) {
 
 let modelPromise = null
 
-/** Load (and cache) the browser model. Rejects with a helpful message on failure. */
-export function loadAslModel(url = MODEL_URL) {
+/** Load (and cache) the browser model from the app's base path. */
+export function loadAslModel(url) {
   if (modelPromise) return modelPromise
-  modelPromise = fetch(url, { cache: 'force-cache' })
+  const target = url || `${import.meta.env.BASE_URL}${MODEL_FILE}`
+  modelPromise = fetch(target, { cache: 'force-cache' })
     .then((response) => {
       if (!response.ok) throw new Error(`ASL model request failed (HTTP ${response.status}).`)
       return response.json()
