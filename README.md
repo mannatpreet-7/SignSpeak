@@ -7,9 +7,6 @@ words you can speak aloud, and describes every recognised handshape in plain lan
 It is honest about what it is: a **fingerspelling and phrase-sign** tool that runs locally,
 not a full sign-language translator or a substitute for an interpreter.
 
-**Live demo:** https://mannatpreet-7.github.io/SignSpeak/ (camera requires HTTPS — Pages
-provides it).
-
 ---
 
 ## Highlights
