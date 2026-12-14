@@ -1,0 +1,126 @@
+.hand-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 520px;
+  margin-inline: auto;
+  border-radius: var(--r-xl);
+  isolation: isolate;
+}
+
+.hand-stage__glow {
+  position: absolute;
+  inset: 6% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(122, 92, 255, 0.34), rgba(47, 77, 255, 0.12) 52%, transparent 72%);
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hand-stage__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+.hand-stage__canvas:active {
+  cursor: grabbing;
+}
+.hand-stage__canvas canvas {
+  outline: none;
+}
+
+.hand-stage__loading {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 92, 255, 0.22), transparent 70%);
+  animation: handStagePulse 2.4s ease-in-out infinite;
+}
+@keyframes handStagePulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.94); }
+  50% { opacity: 0.9; transform: scale(1.02); }
+}
+
+.hand-stage__ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hand-stage__pill {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--r-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-hi);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(12px);
+}
+
+.hand-stage__hint {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-mid);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.hand-stage__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 10px rgba(47, 77, 255, 0.8);
+  animation: dotPulse 2.2s infinite;
+}
+
+.hand-stage__output {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0.55rem 1rem;
+  border-radius: var(--r-md);
+  background: rgba(21, 17, 31, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-md);
+}
+.hand-stage__output-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9aeff;
+}
+.hand-stage__output strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .hand-stage {
+    max-width: 420px;
+  }
+}

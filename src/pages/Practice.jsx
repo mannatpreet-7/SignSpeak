@@ -12,9 +12,9 @@ export default function Practice() {
   return (
     <div className="page practice-page">
       <div className="wrap wrap-wide">
-        <header className="pixel-page-heading">
-          <span className="eyebrow"><span className="pixel-status-mark" /> Practice · ASL fingerspelling</span>
-          <h1>Practise the <span>manual alphabet</span></h1>
+        <header className="page-heading">
+          <span className="eyebrow"><span className="status-dot" /> Practice · ASL fingerspelling</span>
+          <h1>Practise the <span className="serif gradient-text">manual alphabet</span></h1>
           <p className="lead">
             Review the 26 handshapes the recogniser knows. Shape a letter in front of the camera and
             hold it steady — Live Recognition names it, describes it, and spells it into a word.
@@ -32,7 +32,7 @@ export default function Practice() {
 
         <section className="practice-alphabet" aria-label="ASL fingerspelling letters">
           {ASL_ALPHABET.map((item) => (
-            <article className="pixel-card practice-letter" key={item.letter}>
+            <article className="card practice-letter" key={item.letter}>
               <div className="practice-letter__head">
                 <span className="practice-letter__glyph">{item.letter}</span>
                 {item.motion && <span className="practice-letter__motion">Motion</span>}
@@ -52,7 +52,7 @@ export default function Practice() {
           </div>
           <div className="practice-signs__grid">
             {SIGNS.map((gesture) => (
-              <article className="pixel-card practice-card" key={gesture.id}>
+              <article className="card practice-card" key={gesture.id}>
                 <div className="practice-card__art"><HandCanvas gesture={gesture} size={132} showJoints={false} /></div>
                 <h3>{gesture.name}</h3>
                 <p className="practice-card__phrase">{gesture.aka} · <strong>{gesture.phrases[0]}</strong></p>
@@ -62,7 +62,7 @@ export default function Practice() {
           </div>
         </section>
 
-        <section className="practice-next pixel-card">
+        <section className="practice-next card">
           <div>
             <span className="eyebrow">Ready to try?</span>
             <h2>Camera practice, at your pace</h2>
@@ -71,7 +71,7 @@ export default function Practice() {
               Live Recognition includes a practice challenge that asks for a random letter.
             </p>
           </div>
-          <Link className="btn btn-primary" to="/recognition"><Icon name="communicate" size={17} /> Open Live Recognition</Link>
+          <Link className="btn btn-primary" to="/recognition"><Icon name="camera" size={17} /> Open Live Recognition</Link>
         </section>
       </div>
     </div>

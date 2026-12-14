@@ -49,6 +49,7 @@ export default function App() {
 
       <main id="main-content" tabIndex={-1}>
         <ConversationProvider>
+          <div className="route-fade" key={location.pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/recognition" element={<Recognition />} />
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/emergency" element={<Emergency />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </div>
         </ConversationProvider>
       </main>
 

@@ -1,0 +1,573 @@
+/* ============================================================
+   SignSpeak — Immersive theme layer
+   Loaded last: refines the light editorial identity across every
+   route, and keeps the working workspaces clean and legible.
+   ============================================================ */
+
+/* ---------- Route transitions ---------- */
+.route-fade {
+  animation: routeIn 0.55s var(--ease-out) both;
+}
+@keyframes routeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ---------- Shared typographic accents ---------- */
+.eyebrow,
+.section-heading__eyebrow,
+.label {
+  color: var(--text-low);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.gradient-text {
+  color: var(--blue);
+}
+
+/* Subtle lift for dark-on-light page headers */
+.rec__eyebrow .dot,
+.speech__eyebrow .dot,
+.about__eyebrow .dot,
+.vocab__eyebrow .dot,
+.communication__eyebrow .dot,
+.dgs-eyebrow .dot {
+  background: var(--blue);
+  box-shadow: 0 0 10px rgba(47, 77, 255, 0.65);
+}
+
+/* ---------- Inputs ---------- */
+input,
+textarea,
+select {
+  color: var(--text-hi);
+  background: #fff;
+  border-color: var(--line-strong);
+  border-radius: 12px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+/* ---------- Notices ---------- */
+.notice,
+.notice--default {
+  background: rgba(122, 92, 255, 0.07);
+  border: 1px solid rgba(122, 92, 255, 0.2);
+  color: var(--text-mid);
+}
+.notice p,
+.notice strong {
+  color: var(--text-mid);
+}
+
+/* ============================================================
+   Live Recognition + camera viewport
+   ============================================================ */
+.viewport__bar,
+.viewport__controls {
+  background: rgba(255, 255, 255, 0.6);
+}
+.viewport__stage {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(122, 92, 255, 0.16), transparent 62%),
+    linear-gradient(180deg, #f7f4ff, #ece6fb);
+}
+.viewport__video {
+  background: #0b0a14;
+}
+.viewport__mesh {
+  opacity: 0.5;
+  background-image: linear-gradient(rgba(89, 69, 165, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(89, 69, 165, 0.1) 1px, transparent 1px);
+}
+.viewport__mock-letters span {
+  color: rgba(122, 92, 255, 0.3);
+}
+.viewport__corner {
+  border-color: rgba(47, 77, 255, 0.5);
+}
+.viewport__scan {
+  background: linear-gradient(180deg, transparent, rgba(47, 77, 255, 0.12), transparent);
+}
+.viewport__hud {
+  color: rgba(226, 232, 255, 0.72);
+  text-shadow: none;
+}
+.viewport__huditem {
+  color: rgba(210, 218, 248, 0.7);
+}
+.viewport__mockbadge {
+  color: var(--amber);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(181, 121, 27, 0.36);
+  backdrop-filter: blur(8px);
+}
+.viewport__loading,
+.viewport__paused,
+.viewport__target-hint,
+.dgs-camera-hint {
+  color: var(--text-hi) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+}
+.viewport__mirror {
+  background: rgba(255, 255, 255, 0.7);
+}
+.viewport__mirror.is-on {
+  color: var(--blue);
+  border-color: rgba(47, 77, 255, 0.4);
+  background: rgba(47, 77, 255, 0.09);
+}
+.rec__libcard {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--line);
+}
+
+.detected__art {
+  background: rgba(122, 92, 255, 0.07);
+}
+.detected__quality--recognized,
+.detected__quality--hand-detected {
+  color: #0c7a5f;
+  background: rgba(18, 160, 130, 0.1);
+  border-color: rgba(18, 160, 130, 0.32);
+}
+.detected__quality--recognizing {
+  color: var(--blue);
+  background: rgba(47, 77, 255, 0.08);
+  border-color: rgba(47, 77, 255, 0.26);
+}
+.detected__quality--low-confidence {
+  color: var(--amber);
+  background: rgba(181, 121, 27, 0.1);
+  border-color: rgba(181, 121, 27, 0.3);
+}
+
+.sentence-panel__text {
+  background: rgba(89, 69, 165, 0.06);
+  color: var(--text-mid);
+  border-radius: 12px;
+}
+.sentence-panel__text.has-text {
+  color: var(--text-hi);
+}
+.sentence-panel__foot {
+  color: var(--text-low);
+}
+
+/* ============================================================
+   Conversation / communication workspace
+   ============================================================ */
+.conversation {
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+.conversation__head {
+  background: rgba(255, 255, 255, 0.92);
+}
+.conversation__avatar {
+  color: var(--blue);
+  background: rgba(47, 77, 255, 0.09);
+  border: 1px solid rgba(47, 77, 255, 0.2);
+}
+.conversation__messages {
+  background: linear-gradient(180deg, #fbf9ff, #f2eefb);
+  border-block: 1px solid var(--line);
+}
+.conversation__empty {
+  color: var(--text-low);
+}
+.conversation__empty-icon {
+  background: rgba(47, 77, 255, 0.09);
+  color: var(--blue);
+}
+.conversation__empty strong {
+  color: var(--text-hi);
+}
+.conversation__empty p {
+  color: var(--text-low);
+}
+.conversation__speech,
+.conversation__composer {
+  background: rgba(255, 255, 255, 0.92);
+}
+.conversation__speech-disclosure,
+.conversation__consent,
+.conversation__composer-foot,
+.conversation__enter-hint,
+.conversation__language,
+.conversation__speech-note,
+.speaker-switch legend {
+  color: var(--text-low) !important;
+}
+.chat-message__sender,
+.chat-message__meta time {
+  color: var(--text-low) !important;
+}
+.chat-message__bubble {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+.chat-message__bubble p {
+  color: var(--text-hi);
+}
+.chat-message--you .chat-message__bubble {
+  background: rgba(47, 77, 255, 0.08);
+  border-color: rgba(47, 77, 255, 0.2);
+}
+.chat-message__speak {
+  color: var(--blue);
+}
+.chat-message__speak:hover:not(:disabled) {
+  background: rgba(47, 77, 255, 0.1);
+  color: var(--blue);
+}
+.chat-message__speak.is-speaking {
+  color: var(--violet);
+  background: rgba(122, 92, 255, 0.12);
+}
+.conversation__interim {
+  background: rgba(122, 92, 255, 0.08);
+  color: var(--text-hi);
+  border: 1px dashed rgba(122, 92, 255, 0.36);
+}
+.conversation__interim span {
+  color: var(--violet);
+}
+.conversation__interim p {
+  color: var(--text-hi);
+}
+.conversation__language select,
+.conversation__input-row textarea {
+  background: #fff;
+  color: var(--text-hi);
+  border-color: var(--line-strong);
+}
+.conversation__input-row textarea::placeholder {
+  color: var(--text-dim);
+}
+.conversation__input-row textarea:focus {
+  border-color: rgba(47, 77, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(47, 77, 255, 0.13);
+}
+.speaker-switch {
+  background: rgba(89, 69, 165, 0.05);
+  border-color: var(--line);
+}
+.speaker-switch button {
+  color: var(--text-mid);
+}
+.speaker-switch button.is-selected {
+  color: var(--blue);
+  background: rgba(47, 77, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(47, 77, 255, 0.2);
+}
+.communication__privacy {
+  background: #fff;
+  color: var(--text-mid);
+  border-color: var(--line);
+}
+.communication__privacy svg {
+  color: var(--blue);
+}
+.conversation__speech-error {
+  color: var(--rose);
+}
+.conversation__mic-status {
+  color: var(--text-low);
+}
+.conversation__mic-status > span {
+  background: var(--text-dim);
+}
+
+/* ============================================================
+   Text to speech
+   ============================================================ */
+.speech__textarea {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  color: var(--text-hi);
+}
+.speech__textarea::placeholder {
+  color: var(--text-dim);
+}
+.speech__select,
+.voice-agent__voice-row select,
+.dgs-field select {
+  background: #fff;
+  color: var(--text-hi);
+  border-color: var(--line-strong);
+}
+.voice-agent__voice-row option,
+.dgs-field select option {
+  background: #fff;
+  color: var(--text-hi);
+}
+.speech__panel,
+.speech__card {
+  background: var(--surface-solid);
+}
+
+/* ============================================================
+   Dynamic Gesture Studio
+   ============================================================ */
+.dgs-camera-stage {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(122, 92, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, #f7f4ff, #ece6fb);
+}
+.dgs-video {
+  background: #0b0a14;
+}
+.dgs-recording-indicator {
+  color: #8a2143;
+  background: #ffe9f0;
+  border: 1px solid rgba(208, 67, 110, 0.36);
+  backdrop-filter: blur(8px);
+}
+.sequence-player__stage {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(122, 92, 255, 0.16), transparent 65%),
+    linear-gradient(160deg, #f9f6ff, #efe9fb);
+  border: 1px solid var(--line);
+}
+.dgs-experiment {
+  background: linear-gradient(150deg, #ffffff, #f6f2ff);
+  border: 1px solid var(--line);
+}
+.dgs-experiment > p {
+  color: var(--text-mid);
+}
+.dgs-experiment__summary span {
+  color: var(--text-mid);
+  background: rgba(89, 69, 165, 0.05);
+  border-color: var(--line);
+}
+.dgs-experiment__status {
+  color: var(--amber);
+  border-color: rgba(181, 121, 27, 0.28);
+  background: rgba(181, 121, 27, 0.08);
+}
+.dgs-experiment__status.is-ready {
+  color: #0c7a5f;
+  border-color: rgba(18, 160, 130, 0.28);
+  background: rgba(18, 160, 130, 0.1);
+}
+.dgs-experiment > p.dgs-experiment__reason,
+.dgs-label-status,
+.dgs-required-note,
+.dgs-empty-capture,
+.dgs-verified-label {
+  color: var(--amber);
+}
+.dgs-experiment > p.dgs-experiment__hint {
+  color: var(--blue);
+}
+.dgs-matcher-result {
+  background: rgba(47, 77, 255, 0.07);
+  border-color: rgba(47, 77, 255, 0.24);
+}
+.dgs-matcher-result strong,
+.dgs-empty-capture strong,
+.dgs-saved-card__heading h3 {
+  color: var(--text-hi);
+}
+.dgs-matcher-result span,
+.dgs-empty-capture p {
+  color: var(--text-mid);
+}
+.dgs-test-match {
+  color: var(--blue) !important;
+  background: rgba(47, 77, 255, 0.1) !important;
+  border-color: rgba(47, 77, 255, 0.3) !important;
+}
+.dgs-test-match:hover:not(:disabled) {
+  background: rgba(47, 77, 255, 0.16) !important;
+}
+.dgs-camera-card,
+.dgs-label-card,
+.dgs-saved-card {
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+}
+.dgs-draft {
+  background: linear-gradient(140deg, #ffffff, #f4f0ff);
+  border: 1px solid var(--line-strong);
+}
+.dgs-camera-icon {
+  color: var(--blue);
+  background: rgba(47, 77, 255, 0.08);
+  border-color: rgba(47, 77, 255, 0.2);
+}
+.dgs-camera-placeholder,
+.dgs-camera-meta {
+  color: var(--text-low);
+}
+.dgs-library__empty {
+  background: rgba(89, 69, 165, 0.05);
+}
+.dgs-library__empty > span {
+  color: var(--blue);
+}
+.dgs-library__privacy svg {
+  color: var(--mint);
+}
+.dgs-field input,
+.dgs-field select,
+.dgs-field textarea {
+  background: #fff;
+  color: var(--text-hi);
+  border-color: var(--line-strong);
+}
+.dgs-field select option {
+  color: var(--text-hi);
+  background: #fff;
+}
+.dgs-field input:focus,
+.dgs-field select:focus,
+.dgs-field textarea:focus {
+  border-color: rgba(47, 77, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(47, 77, 255, 0.1);
+}
+.dgs-form-error {
+  color: var(--rose);
+}
+.dgs-delete:hover {
+  color: var(--rose);
+  border-color: rgba(208, 67, 110, 0.4);
+}
+.dgs-saved-card__notes {
+  background: rgba(122, 92, 255, 0.06);
+  border-left-color: rgba(122, 92, 255, 0.35);
+  color: var(--text-mid);
+}
+.dgs-header-badge {
+  color: #0c7a5f;
+  border-color: rgba(18, 160, 130, 0.28);
+  background: rgba(18, 160, 130, 0.08);
+}
+.dgs-header-badge svg {
+  color: var(--mint);
+}
+.dgs-message {
+  color: #0c7a5f;
+  border-color: rgba(18, 160, 130, 0.22);
+  background: rgba(18, 160, 130, 0.07);
+}
+
+/* ============================================================
+   Vocabulary
+   ============================================================ */
+.vocab__category.is-active {
+  color: var(--blue);
+  background: rgba(47, 77, 255, 0.1);
+  border-color: rgba(47, 77, 255, 0.28);
+}
+.vocab__status {
+  color: var(--amber);
+  background: rgba(181, 121, 27, 0.1);
+  border-color: rgba(181, 121, 27, 0.28);
+}
+.vocab__status.is-official {
+  color: #0c7a5f;
+  background: rgba(18, 160, 130, 0.1);
+  border-color: rgba(18, 160, 130, 0.3);
+}
+.vocab__status-dot {
+  border-radius: 50%;
+}
+
+/* ============================================================
+   Emergency
+   ============================================================ */
+.emergency__choice {
+  background: #fff;
+  color: var(--text-hi);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--r-md);
+}
+.emergency__choice.is-selected {
+  border-color: rgba(208, 67, 110, 0.5);
+  background: #fff3f7;
+}
+.emergency .btn-primary {
+  background: linear-gradient(120deg, #d0436e, #e06a90);
+  box-shadow: 0 16px 36px -16px rgba(208, 67, 110, 0.6);
+}
+.emergency__badge,
+.emergency__dot {
+  color: var(--rose);
+}
+.emergency__phrase {
+  color: var(--text-hi);
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.footer {
+  margin-top: 48px;
+  padding: clamp(48px, 6vw, 78px) 0 30px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.66));
+}
+.footer__glow {
+  background: radial-gradient(ellipse at center, rgba(122, 92, 255, 0.18), transparent 70%);
+}
+.footer__mark {
+  background: rgba(47, 77, 255, 0.08);
+  border: 1px solid rgba(47, 77, 255, 0.22);
+}
+.footer__wordmark,
+.footer__wordmark span {
+  color: var(--text-hi);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.footer__blurb,
+.footer__copy,
+.footer__made,
+.footer__col a {
+  color: var(--text-low);
+}
+.footer__coltitle {
+  color: var(--text-hi);
+}
+.footer__col a:hover {
+  color: var(--blue);
+}
+.footer__made span {
+  color: var(--blue);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .route-fade {
+    animation: none;
+  }
+  .marquee__track {
+    animation: none;
+  }
+  .kin {
+    animation: none;
+  }
+}

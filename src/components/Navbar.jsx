@@ -1,93 +1,143 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
-import Logo from './Logo.jsx'
-import PixelIcon from './PixelIcon.jsx'
+import BrandMark from './BrandMark.jsx'
+import Icon from './Icon.jsx'
+import Magnetic from './Magnetic.jsx'
+import { useScrolled, useScrollProgress } from '../hooks/useScroll.js'
 import './Navbar.css'
 
 const PRIMARY_LINKS = [
-  { to: '/', label: 'Home', icon: 'home' },
-  { to: '/recognition', label: 'Recognise', icon: 'communicate' },
-  { to: '/conversation', label: 'Conversation', icon: 'conversation' },
-  { to: '/vocabulary', label: 'Vocabulary', icon: 'vocabulary' },
-  { to: '/practice', label: 'Practice', icon: 'practice' },
-  { to: '/dynamic-studio', label: 'Gesture Studio', icon: 'studio' },
+  { to: '/recognition', label: 'Recognise' },
+  { to: '/conversation', label: 'Conversation' },
+  { to: '/vocabulary', label: 'Vocabulary' },
+  { to: '/dynamic-studio', label: 'Studio' },
+  { to: '/practice', label: 'Practice' },
 ]
 
-const EXTRA_LINKS = [
-  { to: '/speech', label: 'Text to Speech', icon: 'speech' },
-  { to: '/about', label: 'About SignSpeak', icon: 'about' },
+const SHEET_LINKS = [
+  { to: '/', label: 'Home', icon: 'spark', end: true },
+  { to: '/recognition', label: 'Live Recognition', icon: 'camera' },
+  { to: '/conversation', label: 'Conversation', icon: 'message' },
+  { to: '/speech', label: 'Text to Speech', icon: 'wave' },
+  { to: '/vocabulary', label: 'Vocabulary', icon: 'grid' },
+  { to: '/dynamic-studio', label: 'Gesture Studio', icon: 'layers' },
+  { to: '/practice', label: 'Practice', icon: 'hand' },
+  { to: '/about', label: 'About SignSpeak', icon: 'heart' },
 ]
-
-function initialTheme() {
-  if (typeof window === 'undefined') return 'light'
-  try { return window.localStorage.getItem('signspeak.theme') === 'dark' ? 'dark' : 'light' } catch { return 'light' }
-}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
-  const [theme, setTheme] = useState(initialTheme)
   const location = useLocation()
+  const scrolled = useScrolled(20)
+  const progress = useScrollProgress()
 
-  useEffect(() => { setOpen(false) }, [location.pathname])
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try { window.localStorage.setItem('signspeak.theme', theme) } catch { /* storage is optional */ }
-  }, [theme])
+  useEffect(() => setOpen(false), [location.pathname])
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    return () => {
+      document.body.style.overflow = ''
+    }
   }, [open])
 
   useEffect(() => {
     if (!open) return undefined
-    const onKeyDown = (event) => { if (event.key === 'Escape') setOpen(false) }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open])
 
-  const renderLink = (link) => (
-    <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => `pixel-nav__link ${isActive ? 'is-active' : ''} ${link.to === '/emergency' ? 'is-emergency' : ''}`}>
-      <PixelIcon name={link.icon} size={19} />
-      <span>{link.label}</span>
-    </NavLink>
-  )
-
   return (
     <>
-      <header className={`pixel-nav ${open ? 'menu-open' : ''}`}>
-        <div className="pixel-nav__topbar">
-          <Link to="/" className="pixel-nav__brand" aria-label="SignSpeak home">
-            <span className="pixel-nav__mark"><Logo /></span>
-            <span><strong>SignSpeak</strong><small>Communicate together</small></span>
+      <div className="fnav-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+
+      <header className={`fnav ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
+        <div className="fnav__bar">
+          <Link to="/" className="fnav__brand" aria-label="SignSpeak home">
+            <span className="fnav__mark">
+              <BrandMark size={30} />
+            </span>
+            <span className="fnav__word">
+              Sign<em>Speak</em>
+            </span>
           </Link>
-          <button type="button" className="pixel-nav__menu-toggle" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="primary-navigation">
-            <PixelIcon name={open ? 'close' : 'menu'} size={22} />
-          </button>
+
+          <nav className="fnav__links" aria-label="Primary navigation">
+            {PRIMARY_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) => `fnav__link ${isActive ? 'is-active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="fnav__actions">
+            <Magnetic className="fnav__magnetic">
+              <Link to="/recognition" className="btn btn-primary btn-sm fnav__cta">
+                <Icon name="camera" size={16} />
+                Start
+              </Link>
+            </Magnetic>
+            <button
+              type="button"
+              className="fnav__burger"
+              onClick={() => setOpen((value) => !value)}
+              aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={open}
+              aria-controls="primary-navigation"
+            >
+              {open ? (
+                <Icon name="close" size={20} />
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
 
-        <nav id="primary-navigation" className="pixel-nav__body" aria-label="Primary navigation">
-          <span className="pixel-nav__section-label">YOUR SPACE</span>
-          <div className="pixel-nav__links">{PRIMARY_LINKS.map(renderLink)}</div>
-          <span className="pixel-nav__section-label pixel-nav__section-label--tools">MORE TOOLS</span>
-          <div className="pixel-nav__links">{EXTRA_LINKS.map(renderLink)}</div>
-          <NavLink to="/emergency" className={({ isActive }) => `pixel-nav__link pixel-nav__emergency ${isActive ? 'is-active' : ''}`}>
-            <PixelIcon name="emergency" size={19} /><span>Emergency Mode</span>
-          </NavLink>
+        <nav id="primary-navigation" className="fnav__sheet" aria-label="All destinations">
+          <span className="fnav__sheet-label">Everywhere</span>
+          <div className="fnav__sheet-links">
+            {SHEET_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) => `fnav__sheet-link ${isActive ? 'is-active' : ''}`}
+              >
+                <span className="fnav__sheet-icon">
+                  <Icon name={link.icon} size={17} />
+                </span>
+                {link.label}
+              </NavLink>
+            ))}
+            <NavLink
+              to="/emergency"
+              className={({ isActive }) => `fnav__sheet-link fnav__sheet-link--urgent ${isActive ? 'is-active' : ''}`}
+            >
+              <span className="fnav__sheet-icon">
+                <Icon name="shield" size={17} />
+              </span>
+              Emergency Mode
+            </NavLink>
+          </div>
+          <p className="fnav__sheet-note">
+            <Icon name="lock" size={14} />
+            Camera frames stay on your device
+          </p>
         </nav>
-
-        <div className="pixel-nav__bottom">
-          <div className="pixel-nav__local-note"><span className="pixel-status-mark" /><span><strong>Camera stays here</strong><small>Local browser processing</small></span></div>
-          <button type="button" className="pixel-theme-toggle" onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} aria-pressed={theme === 'dark'}>
-            <PixelIcon name={theme === 'light' ? 'moon' : 'sun'} size={18} />
-            <span>{theme === 'light' ? 'Dark theme' : 'Light theme'}</span>
-            <span className={`pixel-theme-toggle__switch ${theme === 'dark' ? 'is-dark' : ''}`} aria-hidden="true"><i /></span>
-          </button>
-          <Link to="/recognition" className="pixel-nav__launch"><PixelIcon name="communicate" size={18} /> Start communicating</Link>
-        </div>
       </header>
-      {open && <button type="button" className="pixel-nav__scrim" onClick={() => setOpen(false)} aria-label="Close navigation" />}
+
+      {open && <button type="button" className="fnav__scrim" onClick={() => setOpen(false)} aria-label="Close navigation" />}
     </>
   )
 }

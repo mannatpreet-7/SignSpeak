@@ -1,0 +1,11 @@
+.magnetic {
+  display: inline-flex;
+  transition: transform 0.35s var(--ease-out);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magnetic {
+    transform: none !important;
+  }
+}

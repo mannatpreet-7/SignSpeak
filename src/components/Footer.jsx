@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Logo from './Logo.jsx'
+import BrandMark from './BrandMark.jsx'
 import './Footer.css'
 
 const COLUMNS = [
@@ -34,7 +34,7 @@ export default function Footer() {
           <div className="footer__brand">
             <Link to="/" className="footer__logo" aria-label="SignSpeak home">
               <span className="footer__mark">
-                <Logo />
+                <BrandMark size={30} />
               </span>
               <span className="footer__wordmark">
                 Sign<span>Speak</span>
