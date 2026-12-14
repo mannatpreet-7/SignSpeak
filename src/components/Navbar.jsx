@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import BrandMark from './BrandMark.jsx'
 import Icon from './Icon.jsx'
 import Magnetic from './Magnetic.jsx'
@@ -28,7 +29,7 @@ const SHEET_LINKS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
-  const scrolled = useScrolled(20)
+  const scrolled = useScrolled(24)
   const progress = useScrollProgress()
 
   useEffect(() => setOpen(false), [location.pathname])
@@ -59,7 +60,7 @@ export default function Navbar() {
         <div className="fnav__bar">
           <Link to="/" className="fnav__brand" aria-label="SignSpeak home">
             <span className="fnav__mark">
-              <BrandMark size={30} />
+              <BrandMark size={26} />
             </span>
             <span className="fnav__word">
               Sign<em>Speak</em>
@@ -68,21 +69,28 @@ export default function Navbar() {
 
           <nav className="fnav__links" aria-label="Primary navigation">
             {PRIMARY_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={({ isActive }) => `fnav__link ${isActive ? 'is-active' : ''}`}
-              >
-                {link.label}
+              <NavLink key={link.to} to={link.to} className="fnav__link">
+                {({ isActive }) => (
+                  <>
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="fnav-underline"
+                        className="fnav__underline"
+                        transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
 
           <div className="fnav__actions">
             <Magnetic className="fnav__magnetic">
-              <Link to="/recognition" className="btn btn-primary btn-sm fnav__cta">
-                <Icon name="camera" size={16} />
-                Start
+              <Link to="/recognition" className="fnav__launch">
+                <span>Launch</span>
+                <Icon name="arrow" size={15} />
               </Link>
             </Magnetic>
             <button
@@ -97,7 +105,7 @@ export default function Navbar() {
                 <Icon name="close" size={20} />
               ) : (
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
                 </svg>
               )}
             </button>
@@ -137,7 +145,20 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {open && <button type="button" className="fnav__scrim" onClick={() => setOpen(false)} aria-label="Close navigation" />}
+      <AnimatePresence>
+        {open && (
+          <motion.button
+            type="button"
+            className="fnav__scrim"
+            onClick={() => setOpen(false)}
+            aria-label="Close navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

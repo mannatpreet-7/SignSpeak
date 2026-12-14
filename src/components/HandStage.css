@@ -2,18 +2,17 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-width: 520px;
+  max-width: 540px;
   margin-inline: auto;
-  border-radius: var(--r-xl);
   isolation: isolate;
 }
 
 .hand-stage__glow {
   position: absolute;
-  inset: 6% 4%;
+  inset: 2% 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, rgba(122, 92, 255, 0.34), rgba(47, 77, 255, 0.12) 52%, transparent 72%);
-  filter: blur(18px);
+  background: radial-gradient(circle at 50% 46%, rgba(111, 140, 255, 0.34), rgba(185, 166, 255, 0.12) 48%, transparent 72%);
+  filter: blur(26px);
   z-index: 0;
   pointer-events: none;
 }
@@ -37,8 +36,8 @@
   width: 62%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 92, 255, 0.22), transparent 70%);
-  animation: handStagePulse 2.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(111, 140, 255, 0.24), transparent 70%);
+  animation: handStagePulse 2.6s ease-in-out infinite;
 }
 @keyframes handStagePulse {
   0%, 100% { opacity: 0.5; transform: scale(0.94); }
@@ -54,73 +53,77 @@
 
 .hand-stage__pill {
   position: absolute;
-  top: 14px;
-  left: 16px;
-  padding: 0.4rem 0.9rem;
-  border-radius: var(--r-pill);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-hi);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid var(--line-strong);
-  backdrop-filter: blur(12px);
+  top: 6px;
+  left: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-soft);
+  background: rgba(9, 9, 18, 0.5);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
 }
 
 .hand-stage__hint {
   position: absolute;
-  bottom: 14px;
-  left: 16px;
+  bottom: 6px;
+  left: 4px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0.42rem 0.9rem;
-  border-radius: var(--r-pill);
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--text-mid);
-  background: rgba(255, 255, 255, 0.66);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-low);
 }
 .hand-stage__dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 10px rgba(47, 77, 255, 0.8);
-  animation: dotPulse 2.2s infinite;
+  box-shadow: 0 0 10px rgba(111, 140, 255, 0.9);
+  animation: dotPulse 2.4s infinite;
 }
 
 .hand-stage__output {
   position: absolute;
-  right: 16px;
-  bottom: 14px;
+  right: 2px;
+  bottom: 2px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
-  padding: 0.55rem 1rem;
-  border-radius: var(--r-md);
-  background: rgba(21, 17, 31, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--shadow-md);
+  gap: 3px;
+  padding: 0.6rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(9, 9, 18, 0.72);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(14px);
 }
 .hand-stage__output-label {
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #b9aeff;
+  color: var(--text-dim);
 }
 .hand-stage__output strong {
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-hi);
 }
 
 @media (max-width: 640px) {
   .hand-stage {
-    max-width: 420px;
+    max-width: 430px;
   }
 }

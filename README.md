@@ -16,9 +16,11 @@ provides it).
 
 - **Trained ASL fingerspelling model** — a small MLP (42 → 384 → 256 → 26) trained on
   ~40,000 public MediaPipe landmark frames, scoring **~95.6% on a stratified hold-out**.
-- **Interactive 3D welcome** — a procedural Three.js hand follows your cursor, responds to
-  drag and touch, and animates between documented gesture poses. It is code-split, paused when
-  off-screen, and falls back to a static hand for reduced-motion users or browsers without WebGL.
+- **Immersive 3D environment** - one lazy, site-wide Three.js / React Three Fiber scene layers a
+  receding grid, volumetric light, drifting particles and an animated hand-landmark constellation
+  behind every page. The camera drifts with scroll and pointer, and the atmosphere re-tints per
+  route. It is code-split, pauses when the tab is hidden, and is skipped for reduced-motion users
+  or devices without WebGL.
 - **Continuous sentence decoding** — sign a whole sentence: letters and whole-hand signs
   stream into a live sentence, short pauses split words and longer pauses end sentences, a
   dictionary corrects likely fingerspelling slips (e.g. `HELO` → `HELLO`), and the finished
@@ -33,7 +35,7 @@ provides it).
 - **Spell, speak, practise** — a word/sentence builder, letter-by-letter speech, and a
   random-letter practice challenge.
 - **Optional FastAPI backend** — the same trained model served over HTTP for other clients.
-- **No paid APIs.** Only React, Vite, React Router, Three.js, local MediaPipe assets and Web Speech.
+- **No paid APIs.** Only React, Vite, React Router, Three.js, React Three Fiber, Motion, local MediaPipe assets and Web Speech.
 
 ## Quickstart
 
@@ -118,10 +120,11 @@ src/
   components/SignResultCard.jsx     Descriptive result card
   components/SentenceDecoderPanel.jsx Live decoded sentence + controls
   components/TextBuilder.jsx        Word and sentence builder
-  components/three/        Procedural 3D hand (Three.js / React Three Fiber)
+  components/three/        Procedural 3D hand + site-wide spatial scene (Three.js / R3F)
+  components/SpatialBackground.jsx Lazy, reduced-motion-aware 3D backdrop for every page
   components/HandStage.jsx  Lazy 3D stage with reduced-motion / no-WebGL fallback
   components/GestureLab.jsx Gesture → text → speech demonstration
-  styles/immersive.css     Light editorial theme layer
+  styles/immersive.css     Spatial theme layer (Motion transitions, dark refinements)
 ml/                       Training pipeline, model card, metrics, parity fixtures
 backend/                  Optional FastAPI service
 public/mediapipe/         Local MediaPipe Hands assets
