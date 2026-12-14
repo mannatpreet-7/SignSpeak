@@ -17,6 +17,7 @@ export default function useTilt({ max = 9, scale = 1.015 } = {}) {
   const onPointerMove = (event) => {
     const el = ref.current
     if (!el) return
+    if (event.pointerType === 'touch') return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const rect = el.getBoundingClientRect()
     const px = (event.clientX - rect.left) / rect.width
